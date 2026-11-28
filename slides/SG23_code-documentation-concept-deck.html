@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Scribe's Mark — SG 23 Teaching Deck · RogueEdu Grade 9</title>
+<style>
+  :root{
+    --paper:#f7f3ec; --paper2:#efe9dd; --ink:#23211c; --muted:#6f6a5c;
+    --line:#d9d2c2; --teal:#0e7268; --teal-wash:#e2efeb;
+    --amber:#96591a; --amber-wash:#f4ead6; --red:#a13a2e; --red-wash:#f6e3df;
+    --green:#2e6b34; --green-wash:#e6efe2;
+    --serif:"Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+    --mono:ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{background:#2a2721; font-family:var(--serif); color:var(--ink); overflow:hidden}
+  #stage{position:fixed; inset:0}
+  #scaler{position:absolute; transform-origin:top left}
+  .slide{width:1920px; height:1080px; background:var(--paper); position:absolute;
+         padding:80px 110px 110px; display:none; flex-direction:column;
+         box-shadow:0 10px 60px rgba(0,0,0,.5)}
+  .slide.active{display:flex}
+  .kicker{font-family:var(--mono); font-size:20px; letter-spacing:.18em;
+          text-transform:uppercase; color:var(--teal); margin-bottom:14px}
+  h1{font-size:100px; line-height:1.02; font-weight:700; letter-spacing:-.01em}
+  h2{font-size:60px; line-height:1.05; font-weight:700; margin-bottom:8px}
+  .sub{font-size:28px; color:var(--muted); line-height:1.4; max-width:1500px}
+  .small{font-size:21px; color:var(--muted); line-height:1.4}
+  .foot{position:absolute; left:110px; right:110px; bottom:40px;
+        display:flex; justify-content:space-between; align-items:baseline;
+        font-family:var(--mono); font-size:18px; color:var(--muted);
+        border-top:1px solid var(--line); padding-top:14px}
+  .src{font-family:var(--mono); font-size:18px; color:var(--muted)}
+  .src b{color:var(--ink); font-weight:600}
+  .lab{display:inline-block; font-family:var(--mono); font-size:16px; padding:4px 12px;
+       border-radius:999px; vertical-align:middle; white-space:nowrap}
+  .cw{background:var(--ink); color:var(--paper)}
+  .pr{background:var(--teal); color:#fff}
+  .re{background:var(--green); color:#fff}
+  .note{background:var(--teal-wash); border:1px solid #bcd8d1; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .note b{color:var(--teal)}
+  .warn{background:var(--red-wash); border:1px solid #e4c2bb; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .warn b{color:var(--red)}
+  .flag{background:var(--amber-wash); border:1px solid #e2cba0; border-radius:12px;
+        padding:16px 24px; font-size:23px; line-height:1.45}
+  .flag b{color:var(--amber)}
+  .grid{display:grid; gap:24px}
+  .card{background:#fffdf8; border:1px solid var(--line); border-radius:14px; padding:26px 30px}
+  .card h3{font-size:30px; margin-bottom:10px}
+  .card p, .card li{font-size:24px; line-height:1.45; color:#3c382f}
+  ul.ticks{list-style:none}
+  ul.ticks li{padding-left:32px; position:relative; margin-bottom:8px}
+  ul.ticks li::before{content:"—"; position:absolute; left:0; color:var(--teal); font-weight:700}
+  pre.code{font-family:var(--mono); font-size:23px; line-height:1.5; background:#22201b;
+           color:#e9e4d8; border-radius:12px; padding:22px 28px; overflow:hidden}
+  pre.code .k{color:#8fd3c7}
+  pre.code .s{color:#e6c98a}
+  pre.code .c{color:#8a8474; font-style:italic}
+  code{font-family:var(--mono); font-size:.92em; background:var(--paper2);
+       padding:2px 8px; border-radius:6px}
+  .chip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--paper2);
+        border:1px solid var(--line); border-radius:8px; padding:3px 10px}
+  .reveal{opacity:0; transform:translateY(10px); transition:opacity .35s, transform .35s}
+  .reveal.shown{opacity:1; transform:none}
+  .pausechip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--amber);
+             color:#fff; border-radius:999px; padding:5px 16px; letter-spacing:.08em}
+  table.cmp{width:100%; border-collapse:collapse; font-size:24px}
+  table.cmp th{font-family:var(--mono); font-size:18px; letter-spacing:.08em; text-transform:uppercase;
+               color:var(--muted); text-align:left; padding:10px 16px; border-bottom:2px solid var(--ink)}
+  table.cmp td{padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.4}
+  #hud{position:fixed; right:26px; bottom:20px; z-index:50; display:flex; gap:10px;
+       font-family:var(--mono); color:#cfc8b8; align-items:center}
+  #hud button{background:#3a362e; color:#e8e2d4; border:1px solid #57524a;
+       border-radius:8px; font-family:var(--mono); font-size:16px; padding:8px 14px; cursor:pointer}
+  @media print{
+    body{background:#fff; overflow:visible}
+    #stage{position:static}
+    #hud{display:none}
+    .slide{display:flex !important; position:relative; width:1920px; height:1080px;
+           box-shadow:none; page-break-after:always; inset:auto}
+    .reveal{opacity:1 !important; transform:none !important}
+    @page{size:1920px 1080px; margin:0}
+  }
+</style>
+</head>
+<body>
+<div id="stage"><div id="scaler">
+
+<!-- ================= SLIDE 1 · TITLE ================= -->
+<section class="slide" id="s1">
+  <div class="kicker">Study Guide 23 · Code Documentation · Grade 9 CS · ≈ 10 min</div>
+  <h1>The Scribe's Mark</h1>
+  <p class="sub" style="margin-top:18px; font-size:34px; color:var(--ink)">
+    <b>Code is written once and read a hundred times.</b></p>
+  <p class="sub" style="margin-top:14px">Readable, maintainable, reusable — because the next reader is a person, not a compiler.</p>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr; margin-top:28px">
+    <div class="card">
+      <h3>What this unit asks of you</h3>
+      <ul class="ticks">
+        <li><b>Apply</b> code conventions in a development team project</li>
+        <li><b>Document</b> code using comments and external documentation</li>
+        <li>Leave behind work the next person can <b>understand without asking you</b></li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">The sentence to remember <span class="lab cw">SG23</span></h3>
+        <p class="small">"Code should be written with <b>future readers in mind —
+        teammates, teachers, or even your future self</b>."</p>
+      </div>
+      <div class="card">
+        <h3>You already lived this <span class="lab re">Mission C-12</span></h3>
+        <p class="small">Ethics governs what you <b>collect</b>. Today governs what you
+        <b>leave behind</b> — the other half of being trustworthy with other people's
+        work.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 — Code Documentation</b> (competency, outline, LR1, Activity 1, Annex A) · companion workshop: <b>17_mission_c13_*</b></span><span>1 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 2 · WHO READS IT ================= -->
+<section class="slide" id="s2">
+  <div class="kicker">The audience you cannot see</div>
+  <h2>Who actually reads your code?</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card"><h3>Your teammate</h3>
+      <p class="small">Three days from now, merging your changes into the same file.
+      They cannot ask you questions in the middle of a diff — <b>your docstring is the
+      conversation you are not present for.</b></p></div>
+    <div class="card"><h3>Your teacher</h3>
+      <p class="small">Reading your work cold, against a rubric, once. Unreadable code
+      that "works" is an unreadable answer.</p></div>
+    <div class="card"><h3>You, in three months</h3>
+      <p class="small">The cruelest reader. You will have forgotten why you wrote the
+      weird line — and you will assume it was someone else's fault.</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:26px">
+    <div class="note" style="font-size:24px"><b>Why this is a real skill and not
+    tidiness:</b> the SG's summary — <i>"Good documentation makes teamwork smoother and
+    projects easier to maintain."</i> Documentation is what turns working code into a
+    <b>project</b> that other people can join.</div>
+    <div class="flag" style="font-size:23px"><span class="pausechip">PREDICT</span>
+    Open your own `classes.py`. Name <b>one place</b> where you had to guess what the
+    code meant the first time you read it. That guess is the gap today closes.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 Summary</b> ("future readers in mind — teammates, teachers, or even your future self", verbatim)</span><span>2 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 3 · FOUR TYPES ================= -->
+<section class="slide" id="s3">
+  <div class="kicker">The map</div>
+  <h2>Four kinds of documentation — know which one you are writing</h2>
+  <table class="cmp" style="margin-top:24px">
+    <tr><th>Type</th><th>Where it lives</th><th>Answers</th></tr>
+    <tr><td><b>Code level</b></td><td>inline comments · docstrings</td><td>What does <b>this line or block</b> do?</td></tr>
+    <tr><td><b>High level</b></td><td>module docstring · README overview</td><td>What is this file's <b>role in the whole program</b>?</td></tr>
+    <tr><td><b>Internal</b></td><td>team conventions document</td><td>How do <b>we</b> name, space and structure things here?</td></tr>
+    <tr><td><b>External</b></td><td>API guides · user-facing README</td><td>How does someone <b>use</b> this without reading the source?</td></tr>
+  </table>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:24px">
+    <div class="note" style="font-size:23px"><b>The SG's point:</b> these four are not
+    four styles of the same thing — they are <b>four different readers</b>. A docstring
+    never helps the end user; a README never explains your loop guard.</div>
+    <div class="warn" style="font-size:23px"><b>Most student code has only #1, badly.</b>
+    The unit's real work is adding the other three — and making #1 say something the
+    code cannot say for itself.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 LR1</b> (four types table: code level / high level / internal / external)</span><span>3 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 4 · DOCSTRINGS ================= -->
+<section class="slide" id="s4">
+  <div class="kicker">Code-level, part 1</div>
+  <h2>A docstring says what and why — never how</h2>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:21px"><span class="c"># ILLUSTRATIVE — not from your files</span>
+<span class="k">def</span> apply_late_fee(invoice, days_late):
+    <span class="s">"""Charge a daily late fee, capped at 20% of the invoice.
+
+    Returns the NEW total, not the fee itself — callers keep
+    writing that bug, so it is named here.
+    """</span>
+    fee = <span class="k">min</span>(days_late * RATE, invoice * <span class="s">0.20</span>)
+    <span class="k">return</span> invoice + fee   <span class="c"># the cap is why this isn't invoice + days_late * RATE</span></pre>
+      <p class="small" style="margin-top:10px"><i>(values invented for illustration —
+      the pattern is the point)</i></p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Belongs in a docstring <span class="lab cw">SG23</span></h3>
+        <ul class="ticks">
+          <li><b>Purpose</b> — what this exists for</li>
+          <li><b>Contract</b> — what goes in, what comes out, what it raises</li>
+          <li><b>Surprises</b> — the return type nobody expects, the cap, the side effect</li>
+        </ul>
+      </div>
+      <div class="card" style="border:3px solid var(--red)">
+        <h3 style="color:var(--red)">Does NOT belong there</h3>
+        <ul class="ticks">
+          <li>Restating the code line by line (<code># increment i</code>)</li>
+          <li>How to read the syntax — that is what the syntax is for</li>
+          <li>History that belongs in a changelog</li>
+        </ul>
+      </div>
+      <div class="flag" style="font-size:21px"><b>The test:</b> delete your docstring.
+      If the code still says everything it said, the docstring was decoration.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 LR1</b> (code-level documentation: inline comments and docstrings) · example values illustrative</span><span>4 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 5 · COMMENTS ================= -->
+<section class="slide" id="s5">
+  <div class="kicker">Code-level, part 2</div>
+  <h2>Comments explain WHY. The code already says how.</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:26px">
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">Comment that repeats the code</h3>
+<pre class="code" style="font-size:21px; margin-top:10px">total = total + price   <span class="c"># add price to total</span>
+<span class="k">if</span> hp &lt;= 0:             <span class="c"># if hp is below or equal to zero</span>
+    alive = False       <span class="c"># set alive to False</span></pre>
+      <p class="small" style="margin-top:10px">Reads fine, teaches nothing — and it
+      <b>rots</b>: when the code changes, the comment does not, and now they disagree.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)">Comment that carries the decision</h3>
+<pre class="code" style="font-size:21px; margin-top:10px">total = total + price   <span class="c"># discounts already applied upstream</span>
+<span class="k">if</span> hp &lt;= 0:             <span class="c"># clamp happens in the engine, so reaching 0 here</span>
+    alive = False       <span class="c"># means the OVERRIDE bypassed it — do not "fix" silently</span></pre>
+      <p class="small" style="margin-top:10px">Now a reader learns something the code
+      <b>cannot</b> express: the constraint, the history, the trap.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="note" style="font-size:24px"><b>Self-documenting code</b> is the SG's
+    fourth key point: descriptive naming plus few, well-placed comments. It does not
+    mean <i>no</i> comments — it means comments are reserved for what naming cannot
+    carry: <b>intent, constraints, and reasons.</b></div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 LR1 key point 2</b> (inline comments) <b>+ key point 4</b> (refactor for self-documenting code) · right-hand example drawn from this course's own engine boundary</span><span>5 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 6 · NAMING ================= -->
+<section class="slide" id="s6">
+  <div class="kicker">Internal documentation</div>
+  <h2>A name is documentation nobody has to open</h2>
+  <table class="cmp" style="margin-top:24px">
+    <tr><th>Kind</th><th>Convention</th><th>Example</th></tr>
+    <tr><td><b>Class</b></td><td>CapWords / PascalCase</td><td><code>ShadowSquad</code> · <code>BraveKnight</code></td></tr>
+    <tr><td><b>Variable</b></td><td>lowercase_with_underscores</td><td><code>total_ryo</code> · <code>items_sold</code></td></tr>
+    <tr><td><b>Method</b></td><td>verb, lowercase_with_underscores</td><td><code>compute_summary()</code> · <code>filter_by_rank()</code></td></tr>
+    <tr><td><b>Constant</b></td><td>UPPERCASE_WITH_UNDERSCORES</td><td><code>MAX_HP</code> · <code>BASE_RATE</code></td></tr>
+    <tr><td><b>File / folder</b></td><td>lowercase, descriptive</td><td><code>mission_tally.json</code> · <code>tally_lab/</code></td></tr>
+  </table>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:24px">
+    <div class="note" style="font-size:23px"><b>You have been doing this all along:</b>
+    <code>qty_by_item</code>, <code>rev_winner</code>, <code>by_rank</code> — those
+    names carried meaning in C-9 and C-10 without one comment. Naming is the cheapest
+    documentation you will ever write.</div>
+    <div class="flag" style="font-size:22px"><b>The Annex A exercise:</b> the team
+    conventions document asks for <b>good and bad examples</b> per row. Writing the bad
+    example is how you discover what your rule actually forbids.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 Annex A §A Name Convention</b> (7-row table) · examples drawn from this course's own files</span><span>6 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 7 · THE TEAM DOCUMENT ================= -->
+<section class="slide" id="s7">
+  <div class="kicker">External + internal, together</div>
+  <h2>The team document: conventions, README, changelog</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card"><h3><span class="chip">CONVENTIONS</span></h3>
+      <p class="small">One page the whole team obeys: naming, indentation and spacing,
+      file organization, error handling, version control.</p>
+      <p class="small" style="margin-top:8px">Annex A gives you the skeleton — the rows
+      are yours to fill.</p></div>
+    <div class="card"><h3><span class="chip">README.md</span></h3>
+      <p class="small">What the project is, how to run it, what it needs, who owns what.
+      The <b>first thing</b> anyone opens — and the most commonly missing document in
+      student projects.</p></div>
+    <div class="card"><h3><span class="chip">CHANGELOG</span></h3>
+      <p class="small">What changed, by whom, and what it affects — a dated record
+      instead of archaeology through commits.</p>
+      <p class="small" style="margin-top:8px">This is also where C-12's rule about
+      personal data gets enforced in writing.</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:26px">
+    <div class="note" style="font-size:24px"><b>Why teams need all three:</b> conventions
+    make the code <b>consistent</b>, the README makes the project <b>joinable</b>, the
+    changelog makes the history <b>legible</b>. A project with only code is a project
+    only its author can maintain.</div>
+    <div class="warn" style="font-size:23px"><b>The SG's summary line:</b>
+    "Combining high level documentation with code conventions, comments, and external
+    documents creates a <b>professional workflow that mirrors industry practice</b>."
+    This is not busywork — it is the actual job.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 Annex A §B–§D + Documentation Standards</b> (indentation, file organization, error handling, version control, README, changelog)</span><span>7 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 8 · TRIAD ================= -->
+<section class="slide" id="s8">
+  <div class="kicker">The three-way read</div>
+  <h2>Curriculum wording · Python reality · engine boundary</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card">
+      <h3><span class="lab cw">CURRICULUM WORDING</span></h3>
+      <p class="small">"Apply code conventions in a development team project. Document
+      code using <b>comments and external documentation</b>." Two obligations — the
+      code <b>and</b> the documents around it.</p>
+      <p class="small" style="margin-top:10px">Judged on a <b>20-point rubric</b>
+      (slide 9): clarity, consistency, completeness, collaboration, presentation.</p>
+    </div>
+    <div class="card">
+      <h3><span class="lab pr">PYTHON REALITY</span></h3>
+      <p class="small">Python gives documentation <b>first-class syntax</b>: the
+      module/class/function <b>docstring</b> is a real object —
+      <code>SomeClass.__doc__</code> — so tools like <code>help()</code> and PyDoc can
+      read it and render it.</p>
+      <p class="small" style="margin-top:10px">A comment is thrown away by the parser.
+      A docstring <b>survives</b> and can be extracted. That is the technical
+      difference behind the advice.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)"><span class="lab re">ROGUEEDU ENGINE</span></h3>
+      <p class="small">You edit exactly <b>two files</b>: <code>classes.py</code> and
+      <code>game_config.py</code>. Both already ship with a module docstring and class
+      docstrings — <b>you are extending an existing documentation culture, not starting
+        one.</b></p>
+      <p class="small" style="margin-top:10px">The engine itself is read-only for you;
+      your documentation obligation is to the files you own.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="warn" style="font-size:23px"><b>Honest boundary:</b> documenting your
+    code does not make it correct. The chakra check still decides whether your classes
+    work — documentation is judged by a <b>human</b> reading it, against a rubric, and
+    it can be beautifully written and still describe the wrong behaviour.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 competency line</b> · docstring-as-object verified in CPython (function.__doc__) · starter-file state read directly</span><span>8 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 9 · RUBRIC ================= -->
+<section class="slide" id="s9">
+  <div class="kicker">How it is judged</div>
+  <h2>The 20-point rubric, in plain language</h2>
+  <table class="cmp" style="margin-top:24px">
+    <tr><th>Criterion</th><th>What "Excellent" looks like</th></tr>
+    <tr><td><b>Clarity</b> (4)</td><td>Rules are precise, easy to follow, consistently formatted</td></tr>
+    <tr><td><b>Consistency</b> (4)</td><td>Conventions align across <b>all</b> examples and categories</td></tr>
+    <tr><td><b>Completeness</b> (4)</td><td>Covers naming, spacing, comments, file structure, documentation</td></tr>
+    <tr><td><b>Team collaboration</b> (4)</td><td>Evident group input; roles clearly defined and balanced</td></tr>
+    <tr><td><b>Professionalism &amp; presentation</b> (4)</td><td>Well organized, formatted, visually clear (Markdown or Docs)</td></tr>
+  </table>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:24px">
+    <div class="note" style="font-size:23px"><b>Read the progression, not the words:</b>
+    each row slides <i>Excellent → Proficient → Developing → Beginning</i>. You are not
+    chasing perfection — you are climbing four named steps, and you can see exactly
+    which step you are on.</div>
+    <div class="flag" style="font-size:22px"><b>Two rows are not about code at all:</b>
+    <b>team collaboration</b> and <b>presentation</b>. A perfect conventions document
+    written entirely by one person scores below a good one the squad actually built
+    together.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 Grading Rubric: 20pts</b> (5 criteria × 4/3/2/1, verbatim criteria column) — this rubric exists only in copy 1 of the source file</span><span>9 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 10 · CLOSE ================= -->
+<section class="slide" id="s10">
+  <div class="kicker">Mission close</div>
+  <h2>Leave the trail you would want to follow</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3>What you did today <span class="lab cw">SG23</span></h3>
+      <ul class="ticks">
+        <li><b>Named</b> the four kinds of documentation — and the reader each serves</li>
+        <li><b>Written</b> docstrings that carry purpose, contract and surprises</li>
+        <li><b>Converted</b> how-comments into why-comments</li>
+        <li><b>Applied</b> the naming conventions, and seen why they count as documentation</li>
+        <li><b>Planned</b> the team document: conventions, README, changelog</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">What comes next</h3>
+        <p class="small">The <b>team conventions document</b> (Annex A) and the team
+        project it governs. Everything in this unit becomes the rules your squad
+        actually signs up to follow.</p>
+      </div>
+      <div class="card" style="border:3px solid var(--red)">
+        <h3 style="color:var(--red)">The claim you must not make</h3>
+        <p class="small">"It is documented" is not the same as "it is understood." A
+        docstring can describe the wrong behaviour fluently — <b>verify the code still
+          does what your comment says it does.</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 23 Summary + Annex A</b> (team conventions document, README, changelog) · objectives: code conventions + comments and external documentation</span><span>10 / 10</span></div>
+</section>
+
+</div></div>
+
+<div id="hud">
+  <button id="prev">←</button>
+  <span id="count">1 / 10</span>
+  <button id="next">→</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var scaler = document.getElementById('scaler');
+  var cur = 0;
+  function totalReveals(s){ return s ? s.querySelectorAll('.reveal').length : 0; }
+  function shownReveals(s){ return s ? s.querySelectorAll('.reveal.shown').length : 0; }
+  function fit(){
+    var sc = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    scaler.style.transform = 'scale('+sc+')';
+    scaler.style.left = ((window.innerWidth-1920*sc)/2)+'px';
+    scaler.style.top  = ((window.innerHeight-1080*sc)/2)+'px';
+  }
+  function show(k){
+    cur = Math.max(0, Math.min(slides.length-1, k));
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===cur); });
+    document.getElementById('count').textContent = (cur+1)+' / '+slides.length;
+    try{ localStorage.setItem('sg23-slide', cur); }catch(e){}
+    location.hash = 's'+(cur+1);
+  }
+  function next(){
+    var s = slides[cur];
+    if (shownReveals(s) < totalReveals(s)){
+      s.querySelectorAll('.reveal:not(.shown)')[0].classList.add('shown');
+      return;
+    }
+    show(cur+1);
+  }
+  function prev(){
+    var s = slides[cur];
+    if (shownReveals(s) > 0){
+      var rs = s.querySelectorAll('.reveal.shown');
+      rs[rs.length-1].classList.remove('shown');
+      return;
+    }
+    show(cur-1);
+  }
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.addEventListener('keydown', function(e){
+    if (e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') next();
+    else if (e.key==='ArrowLeft'||e.key==='PageUp') prev();
+    else if (e.key==='Home') show(0);
+    else if (e.key==='End') show(slides.length-1);
+  });
+  window.addEventListener('resize', fit);
+  var saved = 0;
+  try{ saved = parseInt(localStorage.getItem('sg23-slide')||'0',10)||0; }catch(e){}
+  var h = parseInt((location.hash||'').replace('#s',''),10);
+  if (!isNaN(h) && h>=1 && h<=slides.length) saved = h-1;
+  fit(); show(saved);
+})();
+</script>
+</body>
+</html>

@@ -208,5 +208,5 @@ decision. Review checks both.
 | 3 | **Game verification** — green chakra on main + the 6-damage bite, observed | Scout |
 
 **Rescue guide & drills:** `teacher/mission_b2_teachers_tale_rescue.md` ·
-**ILA — The Conflicting Scrolls:** `mission_b2_ila_conflicting_scrolls.md` ·
+**ILA — The Conflicting Scrolls:** `08_mission_b2_ila_conflicting_scrolls.md` ·
 **Sensei prep:** `teacher/mission_b2_teacher_prep.md`

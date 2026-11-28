@@ -186,4 +186,4 @@ Version B **plus**, in this order:
 
 **Sensei prep (verified map/interface reference, Gamekeeper answers, rescue):**
 `teacher/mission_d4_teacher_prep.md` · **SG 15/16 connections:** `teacher/mission_d4_sg15_alignment.md` ·
-**Record page:** `mission_d4_record.md`
+**Record page:** `09_mission_d4_record.md`

@@ -28,6 +28,8 @@
         box-shadow:0 10px 60px rgba(0,0,0,.5); outline:2px solid var(--teal)}
   .deck h2{font-size:22px; margin-bottom:4px; display:flex; align-items:baseline;
            justify-content:space-between; gap:12px}
+  .deck h2 .sg{font-family:var(--mono); font-size:13px; font-weight:700;
+               letter-spacing:.1em; color:var(--teal); margin-right:8px}
   .deck h2 .arrow{color:var(--teal); font-weight:700}
   .deck p{font-size:15px; color:#3c382f; line-height:1.45}
   .deck .file{font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:8px;
@@ -42,85 +44,120 @@
 <div class="wrap">
   <div class="kicker">RogueEdu · Grade 9 OOP</div>
   <h1>Concept Decks</h1>
-  <p class="sub">Study decks for the RogueEdu engine. Each one is a single, fully
+  <p class="sub">Study decks for the RogueEdu engine, listed in teaching order — the same
+     Study Guide (SG) numbers the curriculum uses. Each one is a single, fully
      self-contained HTML file — no network, no install, works offline. Open a deck
      and step through it in the browser.</p>
 
-  <a class="deck" href="abstraction-concept-deck.html">
-    <h2>Abstraction & Abstract Base Classes <span class="arrow">→</span></h2>
-    <p>Expose <em>what</em> something does, hide <em>how</em> it does it — the engine's contract for every hero.</p>
-    <div class="file">abstraction-concept-deck.html</div>
-  </a>
-
-  <a class="deck" href="encapsulation-concept-deck.html">
-    <h2>Encapsulation <span class="arrow">→</span></h2>
+  <a class="deck" href="SG08_encapsulation-concept-deck.html">
+    <h2><span><span class="sg">SG 08</span>Encapsulation</span> <span class="arrow">→</span></h2>
     <p>State and the methods that guard it live together inside the class.</p>
-    <div class="file">encapsulation-concept-deck.html</div>
+    <div class="file">SG08_encapsulation-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="inheritance-concept-deck.html">
-    <h2>Inheritance <span class="arrow">→</span></h2>
+  <a class="deck" href="SG09_inheritance-concept-deck.html">
+    <h2><span><span class="sg">SG 09</span>Inheritance</span> <span class="arrow">→</span></h2>
     <p>Subclass <code>Hero</code> and <code>Villain</code> to reuse the engine's turn machinery.</p>
-    <div class="file">inheritance-concept-deck.html</div>
+    <div class="file">SG09_inheritance-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="method-overriding-concept-deck.html">
-    <h2>Method Overriding <span class="arrow">→</span></h2>
+  <a class="deck" href="SG10_method-overriding-concept-deck.html">
+    <h2><span><span class="sg">SG 10</span>Method Overriding</span> <span class="arrow">→</span></h2>
     <p>Write your own version of a method the superclass already defines.</p>
-    <div class="file">method-overriding-concept-deck.html</div>
+    <div class="file">SG10_method-overriding-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="polymorphism-concept-deck.html">
-    <h2>Polymorphism <span class="arrow">→</span></h2>
+  <a class="deck" href="SG11_polymorphism-concept-deck.html">
+    <h2><span><span class="sg">SG 11</span>Polymorphism</span> <span class="arrow">→</span></h2>
     <p>One call site, many behaviors — the engine steps every actor the same way.</p>
-    <div class="file">polymorphism-concept-deck.html</div>
+    <div class="file">SG11_polymorphism-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="git-github-concept-deck.html">
-    <h2>Git &amp; GitHub — The Shinobi's Guide to Version Control <span class="arrow">→</span></h2>
+  <a class="deck" href="SG12_abstraction-concept-deck.html">
+    <h2><span><span class="sg">SG 12</span>Abstraction &amp; Abstract Base Classes</span> <span class="arrow">→</span></h2>
+    <p>Expose <em>what</em> something does, hide <em>how</em> it does it — the engine's contract for every hero.</p>
+    <div class="file">SG12_abstraction-concept-deck.html</div>
+  </a>
+
+  <a class="deck" href="SG13_git-github-concept-deck.html">
+    <h2><span><span class="sg">SG 13</span>Git &amp; GitHub — The Shinobi's Guide to Version Control</span> <span class="arrow">→</span></h2>
     <p>SG 13 in two meetings: why Git works the way it does — every slide pointing back to
      what Mission B-1 already put on your machines.</p>
-    <div class="file">git-github-concept-deck.html</div>
+    <div class="file">SG13_git-github-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="git-collaboration-concept-deck.html">
-    <h2>Pull Requests &amp; Code Review <span class="arrow">→</span></h2>
+  <a class="deck" href="SG14_git-collaboration-concept-deck.html">
+    <h2><span><span class="sg">SG 14</span>Pull Requests &amp; Code Review</span> <span class="arrow">→</span></h2>
     <p>SG 14 in two meetings: how the village accepts work it can believe — every slide
      pointing back to Mission B-2's stamps, conflicts, and reverts.</p>
-    <div class="file">git-collaboration-concept-deck.html</div>
+    <div class="file">SG14_git-collaboration-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="sdlc-concept-deck.html">
-    <h2>The Software Development Life Cycle <span class="arrow">→</span></h2>
+  <a class="deck" href="SG15_sdlc-concept-deck.html">
+    <h2><span><span class="sg">SG 15</span>The Software Development Life Cycle</span> <span class="arrow">→</span></h2>
     <p>SG 15 in two meetings: the names for what your Blueprint Mission already did —
      seven activities, nine models, and the Cookie App simulation ahead.</p>
-    <div class="file">sdlc-concept-deck.html</div>
+    <div class="file">SG15_sdlc-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="project-management-concept-deck.html">
-    <h2>The Shinobi's Project Playbook <span class="arrow">→</span></h2>
+  <a class="deck" href="SG16_project-management-concept-deck.html">
+    <h2><span><span class="sg">SG 16</span>The Shinobi's Project Playbook</span> <span class="arrow">→</span></h2>
     <p>SG 16 in two meetings + ILA: turn Project Safari's 32-tokens-of-ideas experience into
      a proposal your squad can deliver — and defend.</p>
-    <div class="file">project-management-concept-deck.html</div>
+    <div class="file">SG16_project-management-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="frameworks-libraries-concept-deck.html">
-    <h2>The Shinobi's Tool Scroll <span class="arrow">→</span></h2>
+  <a class="deck" href="SG17_frameworks-libraries-concept-deck.html">
+    <h2><span><span class="sg">SG 17</span>The Shinobi's Tool Scroll</span> <span class="arrow">→</span></h2>
     <p>SG 17 in two meetings: why existing code wins its races — and how to install, verify,
      and integrate a library the professional way, ending in Mission C-7.</p>
-    <div class="file">frameworks-libraries-concept-deck.html</div>
+    <div class="file">SG17_frameworks-libraries-concept-deck.html</div>
   </a>
 
-  <a class="deck" href="data-handling-concept-deck.html">
-    <h2>The Shinobi's Data Scroll <span class="arrow">→</span></h2>
+  <a class="deck" href="SG18_data-handling-concept-deck.html">
+    <h2><span><span class="sg">SG 18</span>The Shinobi's Data Scroll</span> <span class="arrow">→</span></h2>
     <p>SG 18 across two meetings and the ILA: JSON in, honest data out — where an application
      gets its data, and why raw data is never automatically trustworthy.</p>
-    <div class="file">data-handling-concept-deck.html</div>
+    <div class="file">SG18_data-handling-concept-deck.html</div>
+  </a>
+
+  <a class="deck" href="SG19_basic-data-analysis-concept-deck.html">
+    <h2><span><span class="sg">SG 19</span>The Shinobi's Tally Scroll</span> <span class="arrow">→</span></h2>
+    <p>Filter, summarize, group — then decide: six numbers that describe a whole set,
+     and the one claim they cannot make.</p>
+    <div class="file">SG19_basic-data-analysis-concept-deck.html</div>
+  </a>
+
+  <a class="deck" href="SG20_handling-data-sources-concept-deck.html">
+    <h2><span><span class="sg">SG 20</span>Four Scrolls, One Truth</span> <span class="arrow">→</span></h2>
+    <p>CSV, TXT, JSON, XML — four readers for one log, and the proof that they agree.</p>
+    <div class="file">SG20_handling-data-sources-concept-deck.html</div>
+  </a>
+
+  <a class="deck" href="SG21_data-visualization-concept-deck.html">
+    <h2><span><span class="sg">SG 21</span>The Honest Chart</span> <span class="arrow">→</span></h2>
+    <p>Label it, start the axis at zero, check it against the records — a chart is an
+     argument you have to defend.</p>
+    <div class="file">SG21_data-visualization-concept-deck.html</div>
+  </a>
+
+  <a class="deck" href="SG22_ethical-use-of-data-concept-deck.html">
+    <h2><span><span class="sg">SG 22</span>The Broken Seal</span> <span class="arrow">→</span></h2>
+    <p>Privacy, permission, accuracy, fairness — a program can collect it, and that
+     was never the question.</p>
+    <div class="file">SG22_ethical-use-of-data-concept-deck.html</div>
+  </a>
+
+  <a class="deck" href="SG23_code-documentation-concept-deck.html">
+    <h2><span><span class="sg">SG 23</span>The Scribe's Mark</span> <span class="arrow">→</span></h2>
+    <p>Code is written once and read a hundred times — docstrings, comments and
+     conventions for the next person.</p>
+    <div class="file">SG23_code-documentation-concept-deck.html</div>
   </a>
 
   <footer>
     Auto-deployed to GitHub Pages from this repo's <code>slides/</code> folder by
-    <code>.github/workflows/pages.yml</code> — add a deck, push to <code>main</code>,
+    <code>.github/workflows/static.yml</code> — add a deck, push to <code>main</code>,
     it appears here. The class arcade itself lives on Render.
   </footer>
 </div>

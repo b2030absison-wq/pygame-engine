@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Scrolls, One Truth — SG 20 Teaching Deck · RogueEdu Grade 9</title>
+<style>
+  :root{
+    --paper:#f7f3ec; --paper2:#efe9dd; --ink:#23211c; --muted:#6f6a5c;
+    --line:#d9d2c2; --teal:#0e7268; --teal-wash:#e2efeb;
+    --amber:#96591a; --amber-wash:#f4ead6; --red:#a13a2e; --red-wash:#f6e3df;
+    --green:#2e6b34; --green-wash:#e6efe2;
+    --serif:"Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+    --mono:ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{background:#2a2721; font-family:var(--serif); color:var(--ink); overflow:hidden}
+  #stage{position:fixed; inset:0}
+  #scaler{position:absolute; transform-origin:top left}
+  .slide{width:1920px; height:1080px; background:var(--paper); position:absolute;
+         padding:80px 110px 110px; display:none; flex-direction:column;
+         box-shadow:0 10px 60px rgba(0,0,0,.5)}
+  .slide.active{display:flex}
+  .kicker{font-family:var(--mono); font-size:20px; letter-spacing:.18em;
+          text-transform:uppercase; color:var(--teal); margin-bottom:14px}
+  h1{font-size:100px; line-height:1.02; font-weight:700; letter-spacing:-.01em}
+  h2{font-size:60px; line-height:1.05; font-weight:700; margin-bottom:8px}
+  .sub{font-size:28px; color:var(--muted); line-height:1.4; max-width:1500px}
+  .small{font-size:21px; color:var(--muted); line-height:1.4}
+  .foot{position:absolute; left:110px; right:110px; bottom:40px;
+        display:flex; justify-content:space-between; align-items:baseline;
+        font-family:var(--mono); font-size:18px; color:var(--muted);
+        border-top:1px solid var(--line); padding-top:14px}
+  .src{font-family:var(--mono); font-size:18px; color:var(--muted)}
+  .src b{color:var(--ink); font-weight:600}
+  .lab{display:inline-block; font-family:var(--mono); font-size:16px; padding:4px 12px;
+       border-radius:999px; vertical-align:middle; white-space:nowrap}
+  .cw{background:var(--ink); color:var(--paper)}
+  .pr{background:var(--teal); color:#fff}
+  .re{background:var(--green); color:#fff}
+  .note{background:var(--teal-wash); border:1px solid #bcd8d1; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .note b{color:var(--teal)}
+  .warn{background:var(--red-wash); border:1px solid #e4c2bb; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .warn b{color:var(--red)}
+  .flag{background:var(--amber-wash); border:1px solid #e2cba0; border-radius:12px;
+        padding:16px 24px; font-size:23px; line-height:1.45}
+  .flag b{color:var(--amber)}
+  .grid{display:grid; gap:24px}
+  .card{background:#fffdf8; border:1px solid var(--line); border-radius:14px; padding:26px 30px}
+  .card h3{font-size:30px; margin-bottom:10px}
+  .card p, .card li{font-size:24px; line-height:1.45; color:#3c382f}
+  ul.ticks{list-style:none}
+  ul.ticks li{padding-left:32px; position:relative; margin-bottom:8px}
+  ul.ticks li::before{content:"—"; position:absolute; left:0; color:var(--teal); font-weight:700}
+  pre.code{font-family:var(--mono); font-size:23px; line-height:1.5; background:#22201b;
+           color:#e9e4d8; border-radius:12px; padding:22px 28px; overflow:hidden}
+  pre.code .k{color:#8fd3c7}
+  pre.code .s{color:#e6c98a}
+  pre.code .c{color:#8a8474; font-style:italic}
+  pre.code .out{color:#b8e6c8}
+  code{font-family:var(--mono); font-size:.92em; background:var(--paper2);
+       padding:2px 8px; border-radius:6px}
+  .chip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--paper2);
+        border:1px solid var(--line); border-radius:8px; padding:3px 10px}
+  .reveal{opacity:0; transform:translateY(10px); transition:opacity .35s, transform .35s}
+  .reveal.shown{opacity:1; transform:none}
+  .pausechip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--amber);
+             color:#fff; border-radius:999px; padding:5px 16px; letter-spacing:.08em}
+  table.cmp{width:100%; border-collapse:collapse; font-size:24px}
+  table.cmp th{font-family:var(--mono); font-size:18px; letter-spacing:.08em; text-transform:uppercase;
+               color:var(--muted); text-align:left; padding:10px 16px; border-bottom:2px solid var(--ink)}
+  table.cmp td{padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.4}
+  #hud{position:fixed; right:26px; bottom:20px; z-index:50; display:flex; gap:10px;
+       font-family:var(--mono); color:#cfc8b8; align-items:center}
+  #hud button{background:#3a362e; color:#e8e2d4; border:1px solid #57524a;
+       border-radius:8px; font-family:var(--mono); font-size:16px; padding:8px 14px; cursor:pointer}
+  @media print{
+    body{background:#fff; overflow:visible}
+    #stage{position:static}
+    #hud{display:none}
+    .slide{display:flex !important; position:relative; width:1920px; height:1080px;
+           box-shadow:none; page-break-after:always; inset:auto}
+    .reveal{opacity:1 !important; transform:none !important}
+    @page{size:1920px 1080px; margin:0}
+  }
+</style>
+</head>
+<body>
+<div id="stage"><div id="scaler">
+
+<!-- ================= SLIDE 1 · TITLE ================= -->
+<section class="slide" id="s1">
+  <div class="kicker">Study Guide 20 · Handling Data Sources · Grade 9 CS · ≈ 13 min</div>
+  <h1>Four Scrolls, One Truth</h1>
+  <p class="sub" style="margin-top:18px; font-size:34px; color:var(--ink)">
+    <b>CSV · TXT · JSON · XML — the same records in four shapes.</b></p>
+  <p class="sub" style="margin-top:14px">The format tells a program how to find the fields. It never changes what the data says.</p>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr; margin-top:28px">
+    <div class="card">
+      <h3>The question of this unit</h3>
+      <ul class="ticks">
+        <li>Why does one dataset need <b>four</b> file formats?</li>
+        <li>How does a program <b>find</b> each field — comma, newline, key, tag?</li>
+        <li>Once read, is the answer <b>identical</b> no matter which scroll you opened?</li>
+      </ul>
+      <p class="small" style="margin-top:10px">Today you prove the third one with code.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">What you must be able to do <span class="lab cw">SG20</span></h3>
+        <p class="small">Identify common file formats used to store data · read and
+        process CSV, TXT, JSON and XML with Python · calculate sums and averages —
+        and explain what each result means.</p>
+      </div>
+      <div class="card">
+        <h3>You already lived this <span class="lab re">Mission C-9</span></h3>
+        <p class="small">You filtered, summarized and grouped one JSON ledger. Same
+        six steps today — the only thing that changes is <b>which scroll you open first</b>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 — Handling Data Sources</b> (competency, outline, LR, ILA) · companion workshop: <b>14_mission_c10_*</b></span><span>1 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 2 · WHY FOUR ================= -->
+<section class="slide" id="s2">
+  <div class="kicker">Why four formats exist</div>
+  <h2>Different tools, different habits, one set of records</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr 1fr; margin-top:26px">
+    <div class="card"><h3><span class="chip">.csv</span></h3>
+      <p class="small"><b>Rows and commas.</b> Spreadsheets export it. A human can
+      scan it; a program splits on <code>,</code>. One table, one header row.</p></div>
+    <div class="card"><h3><span class="chip">.txt</span></h3>
+      <p class="small"><b>Just characters.</b> No promise about structure at all —
+      whatever we <i>agree</i> the lines mean. Maximum compatibility, minimum help.</p></div>
+    <div class="card"><h3><span class="chip">.json</span></h3>
+      <p class="small"><b>Keys and nesting.</b> Structured text that any language
+      reads. You met it in SG 18 — it is the web's exchange format.</p></div>
+    <div class="card"><h3><span class="chip">.xml</span></h3>
+      <p class="small"><b>Tagged elements.</b> Every value wrapped in a named tag.
+      Verbose, self-describing, long used by systems that trade documents.</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:26px">
+    <div class="note" style="font-size:24px"><b>The SG's own words:</b> "The format
+    tells us how the information is organized. <b>The same canteen sales records can
+    appear in different file formats.</b>" Four containers, one shipment.</div>
+    <div class="flag" style="font-size:23px"><b>Predict:</b> if all four files were
+    written correctly, would the <b>total number of records</b> differ between them?
+    Write yes/no and one reason before you touch a keyboard.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §1 Data files and their uses</b> ("The same canteen sales records can appear in different file formats")</span><span>2 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 3 · CSV ================= -->
+<section class="slide" id="s3">
+  <div class="kicker">Shape 1 · Comma-Separated Values</div>
+  <h2>CSV: a table that forgot it was a table</h2>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:22px"><span class="c"># illustrative — not the mission file</span>
+item,quantity,price
+Tea,2,40
+Turon,3,15
+<span class="c">#        ^ delimiter^ the header names the columns</span></pre>
+      <p class="small" style="margin-top:10px">First row = <b>column names</b>. Every
+      later row = one record. The comma is the <b>delimiter</b>.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Reading it properly <span class="lab pr">Python reality</span></h3>
+<pre class="code" style="font-size:21px">import csv
+<span class="k">with</span> <span class="k">open</span>(name, <span class="s">"r"</span>, newline=<span class="s">""</span>) <span class="k">as</span> f:
+    reader = csv.DictReader(f)
+    rows = [<span class="k">list</span>(r) <span class="k">for</span> r <span class="k">in</span> reader]   <span class="c"># keys = header</span></pre>
+        <p class="small" style="margin-top:8px"><code>DictReader</code> turns each row
+        into a <b>dict keyed by the header</b> — you ask for <code>row["price"]</code>,
+        not <code>row[2]</code>.</p>
+      </div>
+      <div class="warn" style="font-size:21px"><b>Everything read from a file is
+      <code>str</code> until you convert it.</b> <code>row["price"]</code> is
+      <code>"40"</code>, not <code>40</code> — <code>int()</code> or <code>float()</code>
+      is your job. This single fact causes most of today's errors.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §2 Working with CSV files</b> (csv.DictReader, header row) · numbers illustrative</span><span>3 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 4 · TXT ================= -->
+<section class="slide" id="s4">
+  <div class="kicker">Shape 2 · Plain text</div>
+  <h2>TXT: the file that makes no promises</h2>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:22px"><span class="c"># illustrative — not the mission file</span>
+2
+3
+1
+<span class="c"># one value per line; no header, no names, no types</span>
+
+<span class="k">with</span> <span class="k">open</span>(name, <span class="s">"r"</span>) <span class="k">as</span> f:
+    values = [<span class="k">int</span>(line.<span class="k">strip</span>()) <span class="k">for</span> line <span class="k">in</span> f <span class="k">if</span> line.<span class="k">strip</span>()]</pre>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Two habits that save you <span class="lab pr">Python reality</span></h3>
+        <ul class="ticks">
+          <li><b><code>strip()</code> first.</b> Every line carries a hidden
+          <code>\n</code> (and maybe a space). <code>int("4\n")</code> works by luck;
+          <code>int(" 4 ")</code> does not.</li>
+          <li><b>Skip blanks</b> with <code>if line.strip()</code> — a trailing empty
+          line is normal, not an error.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>What you lose <span class="lab cw">SG20</span></h3>
+        <p class="small">No column names, no types, no record boundary beyond "one
+        line". <b>You</b> decide what each line means — so your comment saying so is
+        part of the program, not a luxury.</p>
+      </div>
+      <div class="flag" style="font-size:21px"><b>Read it back:</b> a TXT file is
+      "plain text" — it is <i>not</i> simpler data, it is data with the instructions
+      moved out of the file and into your head.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §1</b> ("A TXT file contains plain text. Its structure depends on how we write it.") · code executed</span><span>4 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 5 · JSON ================= -->
+<section class="slide" id="s5">
+  <div class="kicker">Shape 3 · JavaScript Object Notation</div>
+  <h2>JSON: structure written into the text</h2>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:22px"><span class="c"># illustrative — not the mission file</span>
+[
+  { <span class="s">"item"</span>: <span class="s">"Tea"</span>, <span class="s">"quantity"</span>: 2, <span class="s">"price"</span>: 40 },
+  { <span class="s">"item"</span>: <span class="s">"Turon"</span>, <span class="s">"quantity"</span>: 3, <span class="s">"price"</span>: 15 }
+]</pre>
+      <p class="small" style="margin-top:10px">You already read this in SG 18 —
+      <code>json.load(f)</code> gives you a <b>list of dicts</b> with correct types.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>The advantage <span class="lab pr">Python reality</span></h3>
+        <ul class="ticks">
+          <li>Field <b>names travel with the data</b> — no header row to misalign</li>
+          <li>Types are preserved: <code>2</code> is a number, <code>"2"</code> is text</li>
+          <li>Nesting is free: an object inside an object</li>
+        </ul>
+      </div>
+      <div class="note" style="font-size:22px"><b>Retrieval check:</b> CSV needs a
+      header row to tell you what column 3 is. JSON does not — why? <i>(The key is
+      written next to every value, so the label can never drift away from its data.)</i></div>
+      <div class="warn" style="font-size:21px"><b>Strictness is the price:</b> double
+      quotes only, no comments, no trailing commas. The parser refuses what Python
+      would tolerate — SG 18 taught you that, and it still applies.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §4 Working with JSON files</b> · SG 18 continuity · numbers illustrative</span><span>5 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 6 · XML ================= -->
+<section class="slide" id="s6">
+  <div class="kicker">Shape 4 · Extensible Markup Language</div>
+  <h2>XML: every value wears its own name tag</h2>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:21px"><span class="c">&lt;!-- illustrative --&gt;</span>
+&lt;canteen&gt;
+  &lt;item_record&gt;
+    &lt;item&gt;Tea&lt;/item&gt;
+    &lt;quantity&gt;2&lt;/quantity&gt;
+    &lt;price&gt;40&lt;/price&gt;
+  &lt;/item_record&gt;
+&lt;/canteen&gt;</pre>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Reading it <span class="lab pr">Python reality</span></h3>
+<pre class="code" style="font-size:21px"><span class="k">import</span> xml.etree.ElementTree <span class="k">as</span> ET
+root = ET.parse(name).getroot()
+<span class="k">for</span> rec <span class="k">in</span> root.findall(<span class="s">"item_record"</span>):
+    qty = <span class="k">int</span>(rec.findtext(<span class="s">"quantity"</span>))</pre>
+        <p class="small" style="margin-top:8px"><code>findtext()</code> returns
+        <b>text</b> — so <code>int()</code> again. A missing tag returns
+        <b><code>None</code></b>, and <code>int(None)</code> raises TypeError, not a
+        helpful message.</p>
+      </div>
+      <div class="flag" style="font-size:21px"><b>Self-describing, and slower for it:</b>
+      every value is written twice (tag + content). XML buys clarity with bytes —
+      which is exactly why CSV still exists.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §4 Working with XML files</b> (ElementTree) · code executed · structure illustrative</span><span>6 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 7 · THE COMPARISON ================= -->
+<section class="slide" id="s7">
+  <div class="kicker">Same records, four encodings</div>
+  <h2>What each format makes you do</h2>
+  <table class="cmp" style="margin-top:24px">
+    <tr><th>Format</th><th>How you find a field</th><th>Types</th><th>Field names</th><th>Reader</th></tr>
+    <tr><td><b>CSV</b></td><td>split on the delimiter</td><td>always text</td><td>header row</td><td><code>csv.DictReader</code></td></tr>
+    <tr><td><b>TXT</b></td><td>position / line number</td><td>always text</td><td>none — yours to declare</td><td><code>open</code> + <code>strip</code></td></tr>
+    <tr><td><b>JSON</b></td><td>key</td><td>preserved</td><td>beside every value</td><td><code>json.load</code></td></tr>
+    <tr><td><b>XML</b></td><td>tag name</td><td>always text</td><td>the tag itself</td><td><code>ElementTree</code></td></tr>
+  </table>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:24px">
+    <div class="note" style="font-size:23px"><b>Three of the four hand you text.</b>
+    Only JSON preserves numbers as numbers. Everywhere else, <b>conversion is your
+    job</b> — <code>int()</code>, <code>float()</code>, <code>strip()</code>.</div>
+    <div class="warn" style="font-size:23px"><b>The claim you are about to test:</b>
+    read all four, compute the same total, and the four totals <b>must be equal</b>.
+    If they are not, one file is wrong — and "which one?" is a debugging question, not
+    a math question.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §1–§4</b> (format characteristics) · column 3 verified against the four shipped files</span><span>7 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 8 · READ ALL FOUR ================= -->
+<section class="slide" id="s8">
+  <div class="kicker">The lab · reading each scroll</div>
+  <h2>Four readers, four shapes, one list of records</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:22px">
+    <div>
+<pre class="code" style="font-size:20px"><span class="c"># CSV</span>
+<span class="k">import</span> csv
+<span class="k">with</span> <span class="k">open</span>(<span class="s">"14_mission_c10_canteen.csv"</span>, newline=<span class="s">""</span>) <span class="k">as</span> f:
+    rows = <span class="k">list</span>(csv.DictReader(f))
+qty = [<span class="k">int</span>(r[<span class="s">"quantity"</span>]) <span class="k">for</span> r <span class="k">in</span> rows]</pre>
+<pre class="code" style="font-size:20px; margin-top:16px"><span class="c"># TXT</span>
+<span class="k">with</span> <span class="k">open</span>(<span class="s">"14_mission_c10_canteen.txt"</span>) <span class="k">as</span> f:
+    qty = [<span class="k">int</span>(l.<span class="k">strip</span>()) <span class="k">for</span> l <span class="k">in</span> f <span class="k">if</span> l.<span class="k">strip</span>()]</pre>
+    </div>
+    <div>
+<pre class="code" style="font-size:20px"><span class="c"># JSON</span>
+<span class="k">import</span> json
+<span class="k">with</span> <span class="k">open</span>(<span class="s">"14_mission_c10_canteen.json"</span>) <span class="k">as</span> f:
+    data = json.load(f)
+qty = [r[<span class="s">"quantity"</span>] <span class="k">for</span> r <span class="k">in</span> data]</pre>
+<pre class="code" style="font-size:20px; margin-top:16px"><span class="c"># XML</span>
+<span class="k">import</span> xml.etree.ElementTree <span class="k">as</span> ET
+root = ET.parse(<span class="s">"14_mission_c10_canteen.xml"</span>).getroot()
+qty = [<span class="k">int</span>(e.findtext(<span class="s">"quantity"</span>))
+       <span class="k">for</span> e <span class="k">in</span> root.findall(<span class="s">"canteen_item"</span>)]</pre>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:22px">
+    <div class="flag" style="font-size:23px"><b>Notice what stayed the same:</b> four
+    completely different readers, then <b>one identical line of arithmetic</b> —
+    <code>sum(qty)</code>, <code>len(qty)</code>, <code>sum(qty)/len(qty)</code>. The
+    format work happens <i>at the door</i>; the analysis is format-agnostic once inside.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §2–§4</b> reading patterns · all four readers executed against the shipped files</span><span>8 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 9 · THE THREE TRAPS ================= -->
+<section class="slide" id="s9">
+  <div class="kicker">Where these four actually bite</div>
+  <h2>Three traps, one root cause</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">1 · Text is not a number <span class="lab pr">TypeError</span></h3>
+      <p class="small"><code>"40" * 2</code> repeats a string; <code>sum()</code> over
+      strings raises TypeError. CSV, TXT and XML all hand you text.</p>
+      <p class="small" style="margin-top:8px"><b>Fix:</b> convert at the door —
+      <code>int(...)</code> / <code>float(...)</code> as you read each row.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--amber)">
+      <h3 style="color:var(--amber)">2 · The invisible character <span class="lab pr">strip()</span></h3>
+      <p class="small">A TXT line is <code>"15\n"</code>. It prints fine and breaks
+      <code>int()</code>. CSV fields can carry stray spaces too.</p>
+      <p class="small" style="margin-top:8px"><b>Fix:</b> <code>.strip()</code> before
+      you convert — every time, on every text source.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--teal)">
+      <h3 style="color:var(--teal)">3 · A tag that isn't there <span class="lab pr">NoneType</span></h3>
+      <p class="small"><code>findtext("quantity")</code> returns <code>None</code> when
+      the tag is missing or misspelled — then <code>int(None)</code> fails two steps
+      later, far from the real cause.</p>
+      <p class="small" style="margin-top:8px"><b>Fix:</b> check for <code>None</code>
+      before converting; a typo in a tag name is silent in XML.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="warn" style="font-size:24px"><b>One root cause:</b> a file stores
+    <b>characters</b>. Meaning — numbers, types, which field is which — is
+    <b>reconstructed by your code</b>. Every rescue card today is a place where that
+    reconstruction was assumed instead of written down.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §2–§4</b> conversion steps · rescue cards R2–R4 of the C-10 scroll</span><span>9 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 10 · COMPUTING ACROSS FORMATS ================= -->
+<section class="slide" id="s10">
+  <div class="kicker">The arithmetic does not care</div>
+  <h2>Same six steps, whichever scroll you opened</h2>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:21px"><span class="c"># after any of the four readers, you hold one list of quantities</span>
+count_val  = <span class="k">len</span>(qty)                       <span class="c"># how many records</span>
+total_val  = <span class="k">sum</span>(qty)                       <span class="c"># how many units overall</span>
+mean_val   = total_val / count_val <span class="k">if</span> count_val &gt; 0 <span class="k">else</span> 0
+
+<span class="k">print</span>(<span class="s">"records:"</span>, count_val)
+<span class="k">print</span>(<span class="s">"total units:"</span>, total_val)
+<span class="k">print</span>(<span class="s">"mean per record:"</span>, <span class="k">round</span>(mean_val, 2))</pre>
+      <p class="small" style="margin-top:10px"><i>(the zero-guard from SG 19 travels
+      with you — an empty file is still a legitimate answer)</i></p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Explain what you printed <span class="lab cw">SG20</span></h3>
+        <p class="small">The competency is not "print the number" — it is
+        "<b>calculate sums and averages and explain what each result means</b>."
+        Units matter: <i>records</i>, <i>units sold</i>, and <i>pesos</i> are three
+        different answers to three different questions.</p>
+      </div>
+      <div class="note" style="font-size:22px"><b>Predict, then run:</b> write down
+      what you expect for <code>len(qty)</code> in <b>each</b> of the four readers.
+      Four prints, four identical numbers — or one file has a story to tell.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 objective 3</b> ("Calculate sums and averages and explain what each result means") · guard from SG 19</span><span>10 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 11 · THE TRIAD ================= -->
+<section class="slide" id="s11">
+  <div class="kicker">The three-way read</div>
+  <h2>Curriculum wording · Python reality · engine boundary</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card">
+      <h3><span class="lab cw">CURRICULUM WORDING</span></h3>
+      <p class="small">"Write a program to <b>read and process data from a different
+      file format</b> (e.g. .csv, .txt, .json, .xml files). Perform basic data
+      manipulation tasks."</p>
+      <p class="small" style="margin-top:10px">Note the wording: <b>read and
+      process</b> — not "download". The SG's own examples show the file contents
+      inline, precisely so the lesson does not depend on a link.</p>
+    </div>
+    <div class="card">
+      <h3><span class="lab pr">PYTHON REALITY</span></h3>
+      <p class="small">Four standard-library readers: <code>csv</code>,
+      <code>open</code>, <code>json</code>, <code>xml.etree.ElementTree</code>.
+      <b>No third-party package, no install, no internet</b> for this unit.</p>
+      <p class="small" style="margin-top:10px">Every one of them returns
+      <b>strings</b> except <code>json.load</code> — conversion is your code's job.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)"><span class="lab re">ROGUEEDU ENGINE</span></h3>
+      <p class="small">The engine has <b>no file exporter</b>. It does not write CSV,
+      TXT, JSON or XML — <code>rogue_edu/engine/</code> opens nothing for writing.</p>
+      <p class="small" style="margin-top:10px">So these labs read <b>local ledgers you
+      were given</b>, exactly like C-9's tally. The skills transfer to any file you
+      will ever be handed.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="warn" style="font-size:23px"><b>Honest boundary, stated once:</b> no
+    part of this unit reads a file "the game produced." If you need game data, you
+    record it yourself — and then you own its accuracy. Never claim a format the engine
+    does not write.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 competency line</b> · engine write-path verified by grep (0 hits in rogue_edu/engine/*.py)</span><span>11 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 12 · ONE TRUTH ================= -->
+<section class="slide" id="s12">
+  <div class="kicker">The proof</div>
+  <h2>Four readers must print the same number</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3>The equality test <span class="lab cw">SG20</span></h3>
+      <ul class="ticks">
+        <li>Read the <b>CSV</b> → record count, total, mean</li>
+        <li>Read the <b>TXT</b> → same three numbers</li>
+        <li>Read the <b>JSON</b> → same three numbers</li>
+        <li>Read the <b>XML</b> → same three numbers</li>
+        <li><b>Assert they match.</b> Four prints, four identical values = the four
+        scrolls really do tell one truth</li>
+      </ul>
+      <p class="small" style="margin-top:10px">If one differs: you now have a
+      <b>specific</b> file to distrust — that is the whole value of the check.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="border:3px solid var(--amber)">
+        <h3 style="color:var(--amber)">One honest asymmetry</h3>
+        <p class="small">The TXT scroll carries <b>one column only</b> — it has no
+        prices. So record count and quantity totals are comparable across
+        <b>all four</b>, but any <b>money</b> figure can only come from CSV, JSON and
+        XML. "Same truth" means <i>the columns each file actually carries</i>.</p>
+      </div>
+      <div class="note" style="font-size:22px"><b>Why bother?</b> Because in the real
+      village you will be handed <i>one</i> of these formats and told "the numbers are
+      in there." Proving the reader correct before you analyze is the difference
+      between an answer and a confident guess.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 LR §2–§4</b> · parity asserted by executing all four readers against the shipped files</span><span>12 / 13</span></div>
+</section>
+
+<!-- ================= SLIDE 13 · CLOSE ================= -->
+<section class="slide" id="s13">
+  <div class="kicker">Mission close</div>
+  <h2>The format changed. The truth did not.</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3>What you did today <span class="lab cw">SG20</span></h3>
+      <ul class="ticks">
+        <li><b>Named</b> four formats and what each one promises — and what it does not</li>
+        <li><b>Read</b> each with the standard library: <code>csv</code>,
+        <code>open</code>, <code>json</code>, <code>ElementTree</code></li>
+        <li><b>Converted</b> text to numbers at the door — <code>strip()</code>,
+        <code>int()</code>, <code>None</code> checks</li>
+        <li><b>Proved</b> four readers agree, and explained what each figure means</li>
+        <li><b>Named the asymmetry</b> instead of hiding it</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">Next: SG 21 — Data Visualization</h3>
+        <p class="small">You can now get numbers out of any of the four scrolls. Next
+        you <b>show</b> them — a labeled bar chart, honest axes, and one finding you
+        can defend against the raw records.</p>
+      </div>
+      <div class="card" style="border:3px solid var(--red)">
+        <h3 style="color:var(--red)">The claim you must not make</h3>
+        <p class="small">"All four files agree" is a claim about <b>these four
+        files</b>. It does not mean every CSV ever handed to you is correct — it means
+        you <b>checked</b>, and checking is the transferable skill.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 20 Closing/Key takeaways</b> + objectives 1–3 · next-unit link: SG 21 outline</span><span>13 / 13</span></div>
+</section>
+
+</div></div>
+
+<div id="hud">
+  <button id="prev">←</button>
+  <span id="count">1 / 13</span>
+  <button id="next">→</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var scaler = document.getElementById('scaler');
+  var cur = 0;
+  function totalReveals(s){ return s ? s.querySelectorAll('.reveal').length : 0; }
+  function shownReveals(s){ return s ? s.querySelectorAll('.reveal.shown').length : 0; }
+  function fit(){
+    var sc = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    scaler.style.transform = 'scale('+sc+')';
+    scaler.style.left = ((window.innerWidth-1920*sc)/2)+'px';
+    scaler.style.top  = ((window.innerHeight-1080*sc)/2)+'px';
+  }
+  function show(k){
+    cur = Math.max(0, Math.min(slides.length-1, k));
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===cur); });
+    document.getElementById('count').textContent = (cur+1)+' / '+slides.length;
+    try{ localStorage.setItem('sg20-slide', cur); }catch(e){}
+    location.hash = 's'+(cur+1);
+  }
+  function next(){
+    var s = slides[cur];
+    if (shownReveals(s) < totalReveals(s)){
+      s.querySelectorAll('.reveal:not(.shown)')[0].classList.add('shown');
+      return;
+    }
+    show(cur+1);
+  }
+  function prev(){
+    var s = slides[cur];
+    if (shownReveals(s) > 0){
+      var rs = s.querySelectorAll('.reveal.shown');
+      rs[rs.length-1].classList.remove('shown');
+      return;
+    }
+    show(cur-1);
+  }
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.addEventListener('keydown', function(e){
+    if (e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') next();
+    else if (e.key==='ArrowLeft'||e.key==='PageUp') prev();
+    else if (e.key==='Home') show(0);
+    else if (e.key==='End') show(slides.length-1);
+  });
+  window.addEventListener('resize', fit);
+  var saved = 0;
+  try{ saved = parseInt(localStorage.getItem('sg20-slide')||'0',10)||0; }catch(e){}
+  var h = parseInt((location.hash||'').replace('#s',''),10);
+  if (!isNaN(h) && h>=1 && h<=slides.length) saved = h-1;
+  fit(); show(saved);
+})();
+</script>
+</body>
+</html>

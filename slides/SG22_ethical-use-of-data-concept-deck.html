@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Broken Seal — SG 22 Teaching Deck · RogueEdu Grade 9</title>
+<style>
+  :root{
+    --paper:#f7f3ec; --paper2:#efe9dd; --ink:#23211c; --muted:#6f6a5c;
+    --line:#d9d2c2; --teal:#0e7268; --teal-wash:#e2efeb;
+    --amber:#96591a; --amber-wash:#f4ead6; --red:#a13a2e; --red-wash:#f6e3df;
+    --green:#2e6b34; --green-wash:#e6efe2;
+    --serif:"Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+    --mono:ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{background:#2a2721; font-family:var(--serif); color:var(--ink); overflow:hidden}
+  #stage{position:fixed; inset:0}
+  #scaler{position:absolute; transform-origin:top left}
+  .slide{width:1920px; height:1080px; background:var(--paper); position:absolute;
+         padding:80px 110px 110px; display:none; flex-direction:column;
+         box-shadow:0 10px 60px rgba(0,0,0,.5)}
+  .slide.active{display:flex}
+  .kicker{font-family:var(--mono); font-size:20px; letter-spacing:.18em;
+          text-transform:uppercase; color:var(--teal); margin-bottom:14px}
+  h1{font-size:100px; line-height:1.02; font-weight:700; letter-spacing:-.01em}
+  h2{font-size:60px; line-height:1.05; font-weight:700; margin-bottom:8px}
+  .sub{font-size:28px; color:var(--muted); line-height:1.4; max-width:1500px}
+  .small{font-size:21px; color:var(--muted); line-height:1.4}
+  .foot{position:absolute; left:110px; right:110px; bottom:40px;
+        display:flex; justify-content:space-between; align-items:baseline;
+        font-family:var(--mono); font-size:18px; color:var(--muted);
+        border-top:1px solid var(--line); padding-top:14px}
+  .src{font-family:var(--mono); font-size:18px; color:var(--muted)}
+  .src b{color:var(--ink); font-weight:600}
+  .lab{display:inline-block; font-family:var(--mono); font-size:16px; padding:4px 12px;
+       border-radius:999px; vertical-align:middle; white-space:nowrap}
+  .cw{background:var(--ink); color:var(--paper)}
+  .pr{background:var(--teal); color:#fff}
+  .re{background:var(--green); color:#fff}
+  .note{background:var(--teal-wash); border:1px solid #bcd8d1; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .note b{color:var(--teal)}
+  .warn{background:var(--red-wash); border:1px solid #e4c2bb; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .warn b{color:var(--red)}
+  .flag{background:var(--amber-wash); border:1px solid #e2cba0; border-radius:12px;
+        padding:16px 24px; font-size:23px; line-height:1.45}
+  .flag b{color:var(--amber)}
+  .grid{display:grid; gap:24px}
+  .card{background:#fffdf8; border:1px solid var(--line); border-radius:14px; padding:26px 30px}
+  .card h3{font-size:30px; margin-bottom:10px}
+  .card p, .card li{font-size:24px; line-height:1.45; color:#3c382f}
+  ul.ticks{list-style:none}
+  ul.ticks li{padding-left:32px; position:relative; margin-bottom:8px}
+  ul.ticks li::before{content:"—"; position:absolute; left:0; color:var(--teal); font-weight:700}
+  code{font-family:var(--mono); font-size:.92em; background:var(--paper2);
+       padding:2px 8px; border-radius:6px}
+  .chip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--paper2);
+        border:1px solid var(--line); border-radius:8px; padding:3px 10px}
+  .reveal{opacity:0; transform:translateY(10px); transition:opacity .35s, transform .35s}
+  .reveal.shown{opacity:1; transform:none}
+  .pausechip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--amber);
+             color:#fff; border-radius:999px; padding:5px 16px; letter-spacing:.08em}
+  table.cmp{width:100%; border-collapse:collapse; font-size:24px}
+  table.cmp th{font-family:var(--mono); font-size:18px; letter-spacing:.08em; text-transform:uppercase;
+               color:var(--muted); text-align:left; padding:10px 16px; border-bottom:2px solid var(--ink)}
+  table.cmp td{padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.4}
+  #hud{position:fixed; right:26px; bottom:20px; z-index:50; display:flex; gap:10px;
+       font-family:var(--mono); color:#cfc8b8; align-items:center}
+  #hud button{background:#3a362e; color:#e8e2d4; border:1px solid #57524a;
+       border-radius:8px; font-family:var(--mono); font-size:16px; padding:8px 14px; cursor:pointer}
+  @media print{
+    body{background:#fff; overflow:visible}
+    #stage{position:static}
+    #hud{display:none}
+    .slide{display:flex !important; position:relative; width:1920px; height:1080px;
+           box-shadow:none; page-break-after:always; inset:auto}
+    .reveal{opacity:1 !important; transform:none !important}
+    @page{size:1920px 1080px; margin:0}
+  }
+</style>
+</head>
+<body>
+<div id="stage"><div id="scaler">
+
+<!-- ================= SLIDE 1 · TITLE ================= -->
+<section class="slide" id="s1">
+  <div class="kicker">Study Guide 22 · Ethical Use of Data · Grade 9 CS · ≈ 10 min</div>
+  <h1>The Broken Seal</h1>
+  <p class="sub" style="margin-top:18px; font-size:34px; color:var(--ink)">
+    <b>A program can collect it. That was never the question.</b></p>
+  <p class="sub" style="margin-top:14px">Privacy, permission, accuracy, fairness — the four seals on every piece of data you touch.</p>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr; margin-top:28px">
+    <div class="card">
+      <h3>What this unit asks of you</h3>
+      <ul class="ticks">
+        <li><b>Identify</b> the concerns — privacy, permission, fairness, accuracy</li>
+        <li><b>Explain</b> how one data decision affects a real person</li>
+        <li><b>Suggest</b> practical ways to handle data responsibly in a small project</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">The law behind the lesson <span class="lab cw">RA 10173</span></h3>
+        <p class="small">The <b>Data Privacy Act of 2012 (Republic Act No. 10173)</b>,
+        administered by the <b>National Privacy Commission</b>, is the Philippine law
+        this study guide is built on.</p>
+      </div>
+      <div class="card">
+        <h3>You already lived this <span class="lab re">Missions C-9 → C-11</span></h3>
+        <p class="small">You read ledgers, proved four files agreed, and drew an honest
+        chart. Every one of those files held <b>fictional</b> data — today you find out
+        why that mattered.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 22 — Ethical Use of Data</b> (competency, outline, LR, Activity 22-1) · companion workshop: <b>16_mission_c12_*</b></span><span>1 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 2 · CAN VS SHOULD ================= -->
+<section class="slide" id="s2">
+  <div class="kicker">The question under every feature</div>
+  <h2>Can the program? Should the program?</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:26px">
+    <div class="card" style="border:3px solid var(--teal)">
+      <h3 style="color:var(--teal)">What the code can do <span class="lab pr">Python reality</span></h3>
+      <p class="small">A canteen app can read a name, a grade, a student number. It can
+      print them, sort them, upload them, share them. <b>Nothing in Python objects.</b>
+      A field is just a string; a list is just a list.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">What the mission needs</h3>
+      <p class="small">The SG's own sentence: <b>"A program may be able to collect or
+      share a value, but that does not always mean it should."</b> Capability is
+      technical. Permission is not.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="note" style="font-size:24px"><b>The canteen test, straight from the
+    SG:</b> the app records how many sandwiches sold each day. That is enough to study
+    sales trends. "It does not need each buyer's full name or student number."
+    <b>Collect the minimum the purpose requires</b> — that is proportionality, and it is
+    the first thing you check in every design.</div>
+    <div class="flag" style="font-size:23px"><span class="pausechip">PREDICT</span>
+    Write one field a school app <b>could</b> store but <b>should not</b> — and the
+    purpose it would break. You will test this against the case in Phase 4.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 22 §1 What does ethical data use mean?</b> (verbatim sentences) · RA 10173 §11 proportionality</span><span>2 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 3 · PERSONAL DATA ================= -->
+<section class="slide" id="s3">
+  <div class="kicker">Naming the thing</div>
+  <h2>What counts as personal data</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3><span class="lab cw">SG22</span> The list</h3>
+      <ul class="ticks">
+        <li><b>Names</b> — of a person, not a product</li>
+        <li><b>Student numbers</b> — an identifier that points at one individual</li>
+        <li><b>Contact details</b> — phone, address, email</li>
+        <li><b>Grades and scores</b> — school records about a person</li>
+        <li><b>Comments and free text</b> — someone's words, about someone</li>
+      </ul>
+      <p class="small" style="margin-top:10px">The SG's definition: personal data is
+      information "about a person who can be identified, either <b>directly or when
+      details are combined</b>."</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="border:3px solid var(--red)">
+        <h3 style="color:var(--red)">"No names, so it's anonymous"</h3>
+        <p class="small">The SG is blunt: <b>"Responses without names are not always
+        truly anonymous."</b> Section + a detailed comment can identify the writer.
+        Removing the label is not removing the person.</p>
+      </div>
+      <div class="warn" style="font-size:22px"><b>Combination is identification:</b>
+      grade 9 · Section B · scored 98 · wrote "the vending machine broke" — four fields,
+      no name, <b>one student</b>. Re-identification is the standard way "anonymous"
+      data stops being anonymous.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 22 §2 Privacy and Permission</b> (personal data definition, anonymity caution, verbatim)</span><span>3 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 4 · THE THREE PRINCIPLES ================= -->
+<section class="slide" id="s4">
+  <div class="kicker">The Act, in one slide</div>
+  <h2>Three principles: transparency · legitimate purpose · proportionality</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card"><h3><span class="chip">TRANSPARENCY</span></h3>
+      <p class="small">The person must <b>know</b> what is being collected, why, how
+      far it goes, and who holds it — in plain language they can actually read.</p>
+      <p class="small" style="margin-top:8px">Design test: <b>could you explain this
+      collection to the student in one sentence?</b></p></div>
+    <div class="card"><h3><span class="chip">LEGITIMATE PURPOSE</span></h3>
+      <p class="small">The purpose must be <b>declared and specific</b>, and not
+      contrary to law, morals or public policy. A real need — not "it might be useful
+      someday."</p>
+      <p class="small" style="margin-top:8px">Design test: <b>name the purpose in one
+      clause, or do not collect.</b></p></div>
+    <div class="card"><h3><span class="chip">PROPORTIONALITY</span></h3>
+      <p class="small">Adequate, relevant, suitable, necessary, <b>not excessive</b>
+      for that purpose — and if another means would reasonably work, use that instead.</p>
+      <p class="small" style="margin-top:8px">Design test: <b>could you delete half
+      these fields and still meet the purpose?</b></p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="note" style="font-size:23px"><b>Consent is one lawful basis, not the
+    only one</b> — the Act also allows processing for a contract, a legal obligation, or
+    vitally important interests. But for a school app collecting student details, the
+    honest answer is usually <b>ask, then take only what you asked for.</b></div>
+    <div class="warn" style="font-size:23px"><b>These are not suggestions.</b> RA 10173
+    is the law of the land for personal data in the Philippines — the same law that
+    makes it an offence to improperly access or disclose personal information.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>RA 10173 §11</b> (General Data Privacy Principles) and <b>§12</b> (Criteria for Lawful Processing), text verified against the NPC copy at privacy.gov.ph</span><span>4 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 5 · THE REPO SEAL ================= -->
+<section class="slide" id="s5">
+  <div class="kicker">Where this class actually breaks it</div>
+  <h2>The seal on the repository</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">The SG's rule, verbatim <span class="lab cw">SG22</span></h3>
+      <p class="small" style="font-size:26px"><b>"Do not upload class lists, grades, or
+      private records to public code repositories."</b></p>
+      <p class="small" style="margin-top:12px">A repository is the one place in this
+      course where a student is *asked* to publish something. That is exactly why it is
+      the most common way student data leaks — a CSV in a commit, an Excel file in a
+      fixture, a screenshot in a README.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Why "private repo" is not a plan</h3>
+        <ul class="ticks">
+          <li>Private still means <b>hosted by a third party</b> — and it can be made
+          public with one click, by anyone with access</li>
+          <li>History keeps it: <b>deleting a file does not delete the commit</b></li>
+          <li>Permission is not the same as <b>purpose</b> — a private repo full of
+          grades still fails proportionality</li>
+        </ul></div>
+      <div class="flag" style="font-size:22px"><b>The habit that prevents it:</b>
+      before <code>git add</code>, ask <i>what personal data is in this folder?</i>
+      If the answer is "any," the data goes somewhere else — the data, not the code.</div>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:22px">
+    <div class="note" style="font-size:23px">This repo ships <b>fictional</b> canteen
+    and mission records on purpose. That is not a coincidence of the curriculum — it is
+    the design rule this unit names.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 22 §2 Privacy and Permission</b> (public-repository rule, verbatim) · continuity: C-10/C-11 fixtures are fictional by design</span><span>5 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 6 · ACCURACY AND FAIRNESS ================= -->
+<section class="slide" id="s6">
+  <div class="kicker">The other seal</div>
+  <h2>Wrong data leads to wrong conclusions</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:26px">
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">Accuracy <span class="lab cw">SG22</span></h3>
+      <ul class="ticks">
+        <li><b>Missing a day</b> makes every total incomplete — and nobody watching the
+        chart will know</li>
+        <li><b>Wrong labels</b> let readers misunderstand what the values even are</li>
+        <li><b>"Do not edit figures to make your project appear more successful."</b>
+        — the SG's exact words</li>
+      </ul>
+      <p class="small" style="margin-top:8px">Honest reporting of limits beats a
+      prettier number: <b>"a clear explanation is better than a misleading number."</b></p>
+    </div>
+    <div class="card" style="border:3px solid var(--teal)">
+      <h3 style="color:var(--teal)">Fairness</h3>
+      <ul class="ticks">
+        <li>A system must not treat groups differently because of <b>who they are</b></li>
+        <li>Decide food preferences from <b>all</b> responses, not only the loudest
+        section</li>
+        <li><b>Report missing records, unusual values and the limits of the study</b> —
+        they are findings, not failures</li>
+      </ul>
+      <p class="small" style="margin-top:8px">Fairness is accuracy pointed at people:
+      the same care, with consequences attached.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="warn" style="font-size:24px"><b>Both seals fail silently.</b> A chart
+    of incomplete data renders perfectly; a decision built on it sounds confident. That
+    is why C-11 made you state a limitation <b>with</b> the finding — it is the same
+    law, written down.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 22 §3 Accuracy, fairness, and honest charts</b> (verbatim: "Do not edit figures…", "A clear explanation is better…")</span><span>6 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 7 · THE TRIAD ================= -->
+<section class="slide" id="s7">
+  <div class="kicker">The three-way read</div>
+  <h2>Curriculum wording · Python reality · engine boundary</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card">
+      <h3><span class="lab cw">CURRICULUM WORDING</span></h3>
+      <p class="small">"Discuss the <b>ethical implications of using data</b> in
+      software development." Note the verb — <b>discuss</b>. This unit is judged on the
+      quality of your reasoning, not on code you submit.</p>
+      <p class="small" style="margin-top:10px">Activity 22-1 is explicitly
+      <b>non-graded</b> in the source: 10 points of practice, no exam weight.</p>
+    </div>
+    <div class="card">
+      <h3><span class="lab pr">PYTHON REALITY</span></h3>
+      <p class="small">Python gives you <b>no ethical guardrails</b>. <code>open()</code>
+      will write a class list; <code>git push</code> will publish it; <code>print()</code>
+      will show it. The language is neutral — <b>every control is a decision you make</b>.</p>
+      <p class="small" style="margin-top:10px">Technical controls you *can* build:
+      collect fewer fields, hash instead of store, delete on a schedule, log access.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)"><span class="lab re">ROGUEEDU ENGINE</span></h3>
+      <p class="small">The engine holds <b>fictional game state only</b> — names like
+      <code>Sir Ada</code> and <code>Elder Maple</code>, invented by the starter file.</p>
+      <p class="small" style="margin-top:10px">It writes <b>no files at all</b>
+      (verified: zero write paths in <code>rogue_edu/engine/</code>), and the class
+      arcade keeps games <b>in memory</b> — nothing is persisted, no roster is read.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="warn" style="font-size:23px"><b>Honest boundary:</b> the engine does
+    not collect personal data because it was never given any — not because it has
+    privacy features. Do not claim the engine "protects privacy." It simply has nothing
+    to protect, and that is a design choice your own project must make deliberately.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 22 competency line</b> · engine write-paths verified by grep (0 hits) · arcade in-memory noted in .github/workflows/static.yml</span><span>7 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 8 · THE CASE ================= -->
+<section class="slide" id="s8">
+  <div class="kicker">Activity 22-1 · group case analysis</div>
+  <h2>The canteen feedback report</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3>The situation <span class="lab cw">SG22</span></h3>
+      <p class="small">A group of three reads a canteen feedback situation and produces
+      a short plan. Four guide questions, two to four sentences each — then a
+      <b>data management plan</b> with four named components:</p>
+      <ul class="ticks" style="margin-top:8px">
+        <li><b>Data needed</b> — exactly which fields, and why each one</li>
+        <li><b>Access</b> — who may see it, and who may not</li>
+        <li><b>Protection</b> — how it is stored, secured, and deleted</li>
+        <li><b>Summary</b> — what is reported, and at what level of detail</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="border:3px solid var(--teal)">
+        <h3 style="color:var(--teal)">Then the hard part</h3>
+        <p class="small">A <b>recommended action and rationale</b> — one decision,
+        defended. Not "be careful." A specific choice, with the reason, grounded in what
+        you learned about proportionality.</p>
+      </div>
+      <div class="note" style="font-size:22px"><span class="pausechip">THE TRAP</span>
+      Three responses from one small section, no names — and a comment detailed enough
+      to identify its writer. <b>Small samples re-identify people.</b> Your plan has to
+      say what you would do about that.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 22 Activity 22-1</b> (non-graded, 10 pts: 4 guide questions 4 + data plan 4 + action/rationale 2) · case text paraphrased, no answers here</span><span>8 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 9 · BEFORE YOU SHARE ================= -->
+<section class="slide" id="s9">
+  <div class="kicker">The five-second check</div>
+  <h2>Four questions before anything leaves your hands</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:26px">
+    <div class="card"><h3>1 · Do I have the right?</h3>
+      <p class="small">Consent, contract, legal obligation — name the basis. "Nobody
+      said no" is not a basis.</p></div>
+    <div class="card"><h3>2 · Do I need it?</h3>
+      <p class="small">Could the purpose be met with fewer fields, or with a summary
+      instead of a list? If yes, take the smaller one.</p></div>
+    <div class="card"><h3>3 · Who can see it?</h3>
+      <p class="small">Name the people. If you cannot name them, you have not decided —
+      and undecided access is wide access.</p></div>
+    <div class="card"><h3>4 · When does it go?</h3>
+      <p class="small">Data that is never deleted is data that will eventually leak.
+      Name the end of its life at the same time you name its purpose.</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:26px">
+    <div class="note" style="font-size:24px"><b>These four map exactly onto the plan
+    you write today:</b> right → <i>data needed</i> · need → <i>proportionality</i> ·
+    who → <i>access</i> · when → <i>protection</i>. The form is not bureaucracy — it is
+    the four questions, in writing.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>RA 10173 §11–§12</b> · <b>SG 22 Activity 22-1</b> data-management-plan components</span><span>9 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 10 · CLOSE ================= -->
+<section class="slide" id="s10">
+  <div class="kicker">Mission close</div>
+  <h2>The seal is a habit, not a feature</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3>What you did today <span class="lab cw">SG22</span></h3>
+      <ul class="ticks">
+        <li><b>Named</b> personal data — including the "combined details" kind</li>
+        <li><b>Applied</b> transparency, legitimate purpose, proportionality</li>
+        <li><b>Fixed the repo habit</b> — code goes to GitHub, data does not</li>
+        <li><b>Kept accuracy and fairness</b> as one obligation, not two</li>
+        <li><b>Planned</b> data the way you would want your own planned</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">Next: SG 23 — Code Documentation</h3>
+        <p class="small">Ethics governs what you <b>collect</b>. Documentation governs
+        what you <b>leave behind</b> — comments, docstrings and conventions that let
+        the next reader understand your decisions instead of guessing at them.</p>
+      </div>
+      <div class="card" style="border:3px solid var(--red)">
+        <h3 style="color:var(--red)">The claim you must not make</h3>
+        <p class="small">"It is anonymous" and "it is private" are claims about
+        <b>protection that exists</b>. Neither is true by default — both have to be
+        built, and both can be false while the code runs perfectly.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 22 Closing/Key takeaways</b> + objectives 4–6 · next-unit link: SG 23 outline</span><span>10 / 10</span></div>
+</section>
+
+</div></div>
+
+<div id="hud">
+  <button id="prev">←</button>
+  <span id="count">1 / 10</span>
+  <button id="next">→</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var scaler = document.getElementById('scaler');
+  var cur = 0;
+  function totalReveals(s){ return s ? s.querySelectorAll('.reveal').length : 0; }
+  function shownReveals(s){ return s ? s.querySelectorAll('.reveal.shown').length : 0; }
+  function fit(){
+    var sc = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    scaler.style.transform = 'scale('+sc+')';
+    scaler.style.left = ((window.innerWidth-1920*sc)/2)+'px';
+    scaler.style.top  = ((window.innerHeight-1080*sc)/2)+'px';
+  }
+  function show(k){
+    cur = Math.max(0, Math.min(slides.length-1, k));
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===cur); });
+    document.getElementById('count').textContent = (cur+1)+' / '+slides.length;
+    try{ localStorage.setItem('sg22-slide', cur); }catch(e){}
+    location.hash = 's'+(cur+1);
+  }
+  function next(){
+    var s = slides[cur];
+    if (shownReveals(s) < totalReveals(s)){
+      s.querySelectorAll('.reveal:not(.shown)')[0].classList.add('shown');
+      return;
+    }
+    show(cur+1);
+  }
+  function prev(){
+    var s = slides[cur];
+    if (shownReveals(s) > 0){
+      var rs = s.querySelectorAll('.reveal.shown');
+      rs[rs.length-1].classList.remove('shown');
+      return;
+    }
+    show(cur-1);
+  }
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.addEventListener('keydown', function(e){
+    if (e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') next();
+    else if (e.key==='ArrowLeft'||e.key==='PageUp') prev();
+    else if (e.key==='Home') show(0);
+    else if (e.key==='End') show(slides.length-1);
+  });
+  window.addEventListener('resize', fit);
+  var saved = 0;
+  try{ saved = parseInt(localStorage.getItem('sg22-slide')||'0',10)||0; }catch(e){}
+  var h = parseInt((location.hash||'').replace('#s',''),10);
+  if (!isNaN(h) && h>=1 && h<=slides.length) saved = h-1;
+  fit(); show(saved);
+})();
+</script>
+</body>
+</html>

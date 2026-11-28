@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Honest Chart — SG 21 Teaching Deck · RogueEdu Grade 9</title>
+<style>
+  :root{
+    --paper:#f7f3ec; --paper2:#efe9dd; --ink:#23211c; --muted:#6f6a5c;
+    --line:#d9d2c2; --teal:#0e7268; --teal-wash:#e2efeb;
+    --amber:#96591a; --amber-wash:#f4ead6; --red:#a13a2e; --red-wash:#f6e3df;
+    --green:#2e6b34; --green-wash:#e6efe2;
+    --serif:"Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+    --mono:ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{background:#2a2721; font-family:var(--serif); color:var(--ink); overflow:hidden}
+  #stage{position:fixed; inset:0}
+  #scaler{position:absolute; transform-origin:top left}
+  .slide{width:1920px; height:1080px; background:var(--paper); position:absolute;
+         padding:80px 110px 110px; display:none; flex-direction:column;
+         box-shadow:0 10px 60px rgba(0,0,0,.5)}
+  .slide.active{display:flex}
+  .kicker{font-family:var(--mono); font-size:20px; letter-spacing:.18em;
+          text-transform:uppercase; color:var(--teal); margin-bottom:14px}
+  h1{font-size:100px; line-height:1.02; font-weight:700; letter-spacing:-.01em}
+  h2{font-size:60px; line-height:1.05; font-weight:700; margin-bottom:8px}
+  .sub{font-size:28px; color:var(--muted); line-height:1.4; max-width:1500px}
+  .small{font-size:21px; color:var(--muted); line-height:1.4}
+  .foot{position:absolute; left:110px; right:110px; bottom:40px;
+        display:flex; justify-content:space-between; align-items:baseline;
+        font-family:var(--mono); font-size:18px; color:var(--muted);
+        border-top:1px solid var(--line); padding-top:14px}
+  .src{font-family:var(--mono); font-size:18px; color:var(--muted)}
+  .src b{color:var(--ink); font-weight:600}
+  .lab{display:inline-block; font-family:var(--mono); font-size:16px; padding:4px 12px;
+       border-radius:999px; vertical-align:middle; white-space:nowrap}
+  .cw{background:var(--ink); color:var(--paper)}
+  .pr{background:var(--teal); color:#fff}
+  .re{background:var(--green); color:#fff}
+  .note{background:var(--teal-wash); border:1px solid #bcd8d1; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .note b{color:var(--teal)}
+  .warn{background:var(--red-wash); border:1px solid #e4c2bb; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .warn b{color:var(--red)}
+  .flag{background:var(--amber-wash); border:1px solid #e2cba0; border-radius:12px;
+        padding:16px 24px; font-size:23px; line-height:1.45}
+  .flag b{color:var(--amber)}
+  .grid{display:grid; gap:24px}
+  .card{background:#fffdf8; border:1px solid var(--line); border-radius:14px; padding:26px 30px}
+  .card h3{font-size:30px; margin-bottom:10px}
+  .card p, .card li{font-size:24px; line-height:1.45; color:#3c382f}
+  ul.ticks{list-style:none}
+  ul.ticks li{padding-left:32px; position:relative; margin-bottom:8px}
+  ul.ticks li::before{content:"—"; position:absolute; left:0; color:var(--teal); font-weight:700}
+  pre.code{font-family:var(--mono); font-size:23px; line-height:1.5; background:#22201b;
+           color:#e9e4d8; border-radius:12px; padding:22px 28px; overflow:hidden}
+  pre.code .k{color:#8fd3c7}
+  pre.code .s{color:#e6c98a}
+  pre.code .c{color:#8a8474; font-style:italic}
+  pre.code .out{color:#b8e6c8}
+  code{font-family:var(--mono); font-size:.92em; background:var(--paper2);
+       padding:2px 8px; border-radius:6px}
+  .chip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--paper2);
+        border:1px solid var(--line); border-radius:8px; padding:3px 10px}
+  .reveal{opacity:0; transform:translateY(10px); transition:opacity .35s, transform .35s}
+  .reveal.shown{opacity:1; transform:none}
+  .pausechip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--amber);
+             color:#fff; border-radius:999px; padding:5px 16px; letter-spacing:.08em}
+  table.cmp{width:100%; border-collapse:collapse; font-size:24px}
+  table.cmp th{font-family:var(--mono); font-size:18px; letter-spacing:.08em; text-transform:uppercase;
+               color:var(--muted); text-align:left; padding:10px 16px; border-bottom:2px solid var(--ink)}
+  table.cmp td{padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.4}
+  #hud{position:fixed; right:26px; bottom:20px; z-index:50; display:flex; gap:10px;
+       font-family:var(--mono); color:#cfc8b8; align-items:center}
+  #hud button{background:#3a362e; color:#e8e2d4; border:1px solid #57524a;
+       border-radius:8px; font-family:var(--mono); font-size:16px; padding:8px 14px; cursor:pointer}
+  @media print{
+    body{background:#fff; overflow:visible}
+    #stage{position:static}
+    #hud{display:none}
+    .slide{display:flex !important; position:relative; width:1920px; height:1080px;
+           box-shadow:none; page-break-after:always; inset:auto}
+    .reveal{opacity:1 !important; transform:none !important}
+    @page{size:1920px 1080px; margin:0}
+  }
+</style>
+</head>
+<body>
+<div id="stage"><div id="scaler">
+
+<!-- ================= SLIDE 1 · TITLE ================= -->
+<section class="slide" id="s1">
+  <div class="kicker">Study Guide 21 · Data Visualization · Grade 9 CS · ≈ 10 min</div>
+  <h1>The Honest Chart</h1>
+  <p class="sub" style="margin-top:18px; font-size:34px; color:var(--ink)">
+    <b>A bar chart is an argument. Build one you can defend.</b></p>
+  <p class="sub" style="margin-top:14px">Correct values, a clear title, accurate labels — and an axis that does not flatter you.</p>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr; margin-top:28px">
+    <div class="card">
+      <h3>What this unit asks of you</h3>
+      <ul class="ticks">
+        <li><b>Build</b> a labeled bar chart from CSV data with Matplotlib</li>
+        <li><b>Check</b> the chart against the raw records — not against your memory</li>
+        <li><b>State</b> one finding the chart supports, and one thing it cannot show</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">What you must be able to do <span class="lab cw">SG21</span></h3>
+        <p class="small">Explain when a bar chart is useful for comparing values · use
+        Matplotlib to make a labeled chart from CSV data · describe one finding shown
+        by a chart and check that the chart represents the data correctly.</p>
+      </div>
+      <div class="card">
+        <h3>You already lived this <span class="lab re">Mission C-10</span></h3>
+        <p class="small">Four readers, one truth — you already proved the numbers.
+        Today you <b>show</b> them, and the showing can lie even when the numbers
+        do not.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 — Data Visualization using Libraries</b> (competency, outline, LR, ILA) · companion workshop: <b>15_mission_c11_*</b></span><span>1 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 2 · WHEN ================= -->
+<section class="slide" id="s2">
+  <div class="kicker">Choosing the tool</div>
+  <h2>When is a bar chart the right shape?</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:26px">
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)">Use bars when <span class="lab cw">SG21</span></h3>
+      <ul class="ticks">
+        <li>You are <b>comparing values across categories</b> — items, squads, days</li>
+        <li>Each category has <b>one number</b> (a count, a total, a sum)</li>
+        <li>The audience needs to see <b>which is bigger, and by how much</b>, at a glance</li>
+      </ul>
+      <p class="small" style="margin-top:10px">The SG's words: a bar chart "compares
+      values across groups. Each bar represents a category."</p>
+    </div>
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">Do NOT use bars when</h3>
+      <ul class="ticks">
+        <li>You are showing <b>change over time</b> — that is a line's job</li>
+        <li>You are showing <b>parts of a whole</b> and the slices are close in size —
+        a table reads more honestly</li>
+        <li>You have <b>one number</b> — a chart of one value is decoration</li>
+      </ul>
+      <p class="small" style="margin-top:10px">The SG's closing rule: "the meaning of
+      a chart depends on the question being asked, so we must <b>choose the correct
+      measure</b>."</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="note" style="font-size:24px"><span class="pausechip">PREDICT</span>
+    Your C-10 canteen log has an <b>item</b> and a <b>quantity</b> and a <b>price</b>.
+    Name the one measure you would chart to answer <i>"what sold most units?"</i> — and
+    the one you would chart to answer <i>"what earned the most money?"</i> Are they the
+    same measure?</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 LR §1 Understanding Data Visualization</b> + Closing ("choose the correct measure")</span><span>2 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 3 · ANATOMY ================= -->
+<section class="slide" id="s3">
+  <div class="kicker">Anatomy</div>
+  <h2>A clear chart needs a title and labels</h2>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:22px">plt.bar(items, quantities)
+plt.title(<span class="s">"Canteen Items Sold"</span>)   <span class="c"># what is shown</span>
+plt.xlabel(<span class="s">"Product"</span>)              <span class="c"># what the x values mean</span>
+plt.ylabel(<span class="s">"Quantity Sold"</span>)         <span class="c"># what the heights mean</span>
+plt.ylim(bottom=0)                  <span class="c"># the honesty line — slide 4</span>
+plt.xticks(rotation=45, ha="right")  <span class="c"># angle the 11 item names</span>
+plt.tight_layout()                  <span class="c"># stop labels colliding</span>
+plt.savefig(<span class="s">"canteen_items_sold.png"</span>)  <span class="c"># save FIRST</span>
+plt.show()                          <span class="c"># then display</span></pre>
+      <p class="small" style="margin-top:10px"><i>(the three label calls are the SG's
+      own, verbatim; save-before-show is the C-7 habit — closing a window can clear
+      the figure)</i></p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>The four obligations <span class="lab cw">SG21</span></h3>
+        <ul class="ticks">
+          <li><b>Title</b> states what is shown — not "Chart"</li>
+          <li><b>x label</b> names the categories</li>
+          <li><b>y label</b> names the unit — counts? pesos? metres?</li>
+          <li><b>Values</b> match the records exactly</li>
+        </ul>
+      </div>
+      <div class="warn" style="font-size:22px"><b>Missing labels are not a style
+      problem.</b> An unlabeled y-axis lets a reader assume the wrong unit — and the
+      chart still renders perfectly. Matplotlib will not warn you; it has no idea what
+      your numbers mean.</div>
+      <div class="flag" style="font-size:21px"><b>Save before show:</b> the PNG is your
+      evidence either way, and it is what you attach to the record sheet.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 LR §2 Preparing the data and creating charts</b> (title/xlabel/ylabel verbatim) · save-before-show from C-7</span><span>3 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 4 · ZERO BASELINE ================= -->
+<section class="slide" id="s4">
+  <div class="kicker">The honesty line</div>
+  <h2>Same two bars. One of them is lying.</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:20px" style="align-items:start">
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">y-axis starts at 7 <span class="lab pr">misleading</span></h3>
+      <svg viewBox="0 0 760 400" width="100%" role="img" aria-label="Bar chart whose y axis starts at 7, exaggerating the difference">
+        <rect x="0" y="0" width="760" height="400" fill="#fffdf8"/>
+        <!-- gridlines + ticks: axis 7..11, baseline y=320, 70px per unit -->
+        <g stroke="#d9d2c2" stroke-width="1">
+          <line x1="90" y1="320" x2="720" y2="320"/>
+          <line x1="90" y1="250" x2="720" y2="250"/>
+          <line x1="90" y1="180" x2="720" y2="180"/>
+          <line x1="90" y1="110" x2="720" y2="110"/>
+          <line x1="90" y1="40"  x2="720" y2="40"/>
+        </g>
+        <g font-family="monospace" font-size="20" fill="#6f6a5c" text-anchor="end">
+          <text x="78" y="327">7</text><text x="78" y="257">8</text>
+          <text x="78" y="187">9</text><text x="78" y="117">10</text>
+          <text x="78" y="47">11</text>
+        </g>
+        <!-- bar A = 8 -> h 70 ; bar B = 10 -> h 210 -->
+        <rect x="180" y="250" width="130" height="70"  fill="#a13a2e"/>
+        <rect x="450" y="110" width="130" height="210" fill="#a13a2e"/>
+        <g font-family="monospace" font-size="24" fill="#23211c" text-anchor="middle">
+          <text x="245" y="356">Tea</text><text x="515" y="356">Turon</text>
+        </g>
+        <g font-family="monospace" font-size="22" fill="#a13a2e" text-anchor="middle" font-weight="bold">
+          <text x="245" y="238">8</text><text x="515" y="98">10</text>
+        </g>
+        <line x1="90" y1="320" x2="90" y2="40" stroke="#23211c" stroke-width="2"/>
+        <text x="405" y="392" font-family="monospace" font-size="18" fill="#6f6a5c" text-anchor="middle">Quantity Sold (axis cut at 7)</text>
+      </svg>
+      <p class="small" style="margin-top:6px">Turon looks <b>three times</b> Tea. The
+      real ratio is <b>1.25 times</b>.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)">y-axis starts at 0 <span class="lab re">honest</span></h3>
+      <svg viewBox="0 0 760 400" width="100%" role="img" aria-label="Bar chart whose y axis starts at zero, showing the true ratio">
+        <rect x="0" y="0" width="760" height="400" fill="#fffdf8"/>
+        <!-- axis 0..12, baseline y=320, 23.333px per unit ; ticks 0,3,6,9,12 -->
+        <g stroke="#d9d2c2" stroke-width="1">
+          <line x1="90" y1="320" x2="720" y2="320"/>
+          <line x1="90" y1="250" x2="720" y2="250"/>
+          <line x1="90" y1="180" x2="720" y2="180"/>
+          <line x1="90" y1="110" x2="720" y2="110"/>
+          <line x1="90" y1="40"  x2="720" y2="40"/>
+        </g>
+        <g font-family="monospace" font-size="20" fill="#6f6a5c" text-anchor="end">
+          <text x="78" y="327">0</text><text x="78" y="257">3</text>
+          <text x="78" y="187">6</text><text x="78" y="117">9</text>
+          <text x="78" y="47">12</text>
+        </g>
+        <!-- bar A = 8 -> h 186.67 ; bar B = 10 -> h 233.33 -->
+        <rect x="180" y="133.33" width="130" height="186.67" fill="#2e6b34"/>
+        <rect x="450" y="86.67"  width="130" height="233.33" fill="#2e6b34"/>
+        <g font-family="monospace" font-size="24" fill="#23211c" text-anchor="middle">
+          <text x="245" y="356">Tea</text><text x="515" y="356">Turon</text>
+        </g>
+        <g font-family="monospace" font-size="22" fill="#2e6b34" text-anchor="middle" font-weight="bold">
+          <text x="245" y="121">8</text><text x="515" y="75">10</text>
+        </g>
+        <line x1="90" y1="320" x2="90" y2="40" stroke="#23211c" stroke-width="2"/>
+        <text x="405" y="392" font-family="monospace" font-size="18" fill="#6f6a5c" text-anchor="middle">Quantity Sold (axis starts at 0)</text>
+      </svg>
+      <p class="small" style="margin-top:6px">Turon is
+      <b>slightly</b> taller than Tea — because it is.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:18px">
+    <div class="warn" style="font-size:23px"><b>The SG's rule, verbatim:</b> "The
+    vertical axis should start at zero for this simple bar chart <b>so the heights do
+    not mislead the reader</b>." Bar length carries meaning — cut the base and you cut
+    the truth out of the picture. (Illustrative values; not the mission data.)</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 LR §2</b> (zero-baseline sentence, verbatim) · comparison drawn as inline SVG, no images · values illustrative</span><span>4 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 5 · CHECK ================= -->
+<section class="slide" id="s5">
+  <div class="kicker">Before you share it</div>
+  <h2>Four questions the chart must survive</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card" style="border:3px solid var(--teal)">
+      <h3 style="color:var(--teal)">The SG's checklist <span class="lab cw">SG21</span></h3>
+      <ul class="ticks">
+        <li><b>Does the title describe the chart?</b> — not a leftover default</li>
+        <li><b>Are the axis labels correct?</b> — the unit, not just a word</li>
+        <li><b>Do the values match the records?</b> — read two bars back against the
+        source rows</li>
+        <li><b>Is the chart type suitable for the comparison?</b> — bars for categories</li>
+      </ul>
+      <p class="small" style="margin-top:10px">Then the sentence that carries the whole
+      unit: <b>"A chart can look attractive and still give the wrong impression if its
+      values or labels are incorrect."</b></p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Check it against the data, not your memory <span class="lab pr">Python reality</span></h3>
+<pre class="code" style="font-size:20px">print(sorted(zip(items, quantities)))
+<span class="c"># then hold the PNG next to that printout</span>
+<span class="c"># and read TWO bars off the raw numbers</span></pre>
+        <p class="small" style="margin-top:8px">Your eye will confirm a chart that
+        matches what you <i>expected</i>. The printout confirms what the
+        <i>file</i> says.</p>
+      </div>
+      <div class="note" style="font-size:22px"><b>The honest sequence:</b> compute →
+      print → chart → check → only then share. Skipping the printout step is how a
+        wrong column ends up beautifully labeled.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 LR §3 Reading the Chart and Performing Analysis</b> (four questions, verbatim)</span><span>5 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 6 · MEASURE ================= -->
+<section class="slide" id="s6">
+  <div class="kicker">Choose the measure</div>
+  <h2>Volume and revenue answer different questions</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:26px">
+    <div class="card">
+      <h3><span class="lab cw">"What sold most units?"</span></h3>
+      <p class="small">Chart <b>quantity</b>, summed per item. The winner is the item
+      with the tallest bar of units.</p>
+      <p class="small" style="margin-top:10px">Cheap, high-volume items win this
+      question — a fistful of small sales tops a handful of big ones.</p>
+    </div>
+    <div class="card">
+      <h3><span class="lab cw">"What earned the most money?"</span></h3>
+      <p class="small">Chart <b>quantity × price</b>, summed per item. The winner is a
+      different item — and it may not appear in the top three of the first chart.</p>
+      <p class="small" style="margin-top:10px">Same records, same reader, different
+      column → <b>different winner</b>.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="note" style="font-size:24px"><b>Both charts would be correct.</b> That
+    is the trap: an honest chart of the <b>wrong measure</b> still misleads — not
+    because it lies, but because it answers a question nobody asked. The SG's closing
+    line is the guard: <i>"the meaning of a chart depends on the question being asked,
+    so we must choose the correct measure."</i></div>
+    <div class="flag" style="font-size:23px"><b>In your mission:</b> the record sheet
+    makes you name the measure <b>before</b> you plot, then state one finding and one
+    limitation. Finding and limitation travel together — never one without the other.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 Closing/Key takeaways</b> ("choose the correct measure") · C-10 volume-vs-revenue seed</span><span>6 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 7 · TRIAD ================= -->
+<section class="slide" id="s7">
+  <div class="kicker">The three-way read</div>
+  <h2>Curriculum wording · Python reality · engine boundary</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card">
+      <h3><span class="lab cw">CURRICULUM WORDING</span></h3>
+      <p class="small">"Create a simple application that <b>analyzes and visualizes
+      data</b> using charts or graphs." And: "Use Matplotlib to make a <b>labeled</b>
+      chart from CSV data."</p>
+      <p class="small" style="margin-top:10px">Note the order in the objective:
+      <b>analyzes</b> then <b>visualizes</b>. The chart comes second, always.</p>
+    </div>
+    <div class="card">
+      <h3><span class="lab pr">PYTHON REALITY</span></h3>
+      <p class="small">Matplotlib is <b>third-party</b> — the one install of this unit:
+      <code>python -m pip install matplotlib</code>. Everything else is stdlib.</p>
+      <p class="small" style="margin-top:10px">It renders to a window <b>and</b> to a
+      file; <code>plt.show()</code> blocks, <code>plt.savefig()</code> does not. Headless
+      machines have no window at all — the PNG is the portable evidence.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)"><span class="lab re">ROGUEEDU ENGINE</span></h3>
+      <p class="small">The engine <b>draws nothing you can chart</b>. It writes no
+      files, exports no series, produces no series for a plot.</p>
+      <p class="small" style="margin-top:10px">So your chart is built from a
+      <b>local ledger you read yourself</b> — the canteen CSV from C-10, or any file
+      you are handed. The charting skill transfers; the data does not arrive from the
+      game.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="warn" style="font-size:23px"><b>Honest boundary, stated once:</b> there
+    is no "game statistics" chart to be had from RogueEdu — no exporter, no log, no
+    series. Never present a chart as engine output when you assembled it by hand.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 competency line</b> · engine write-path verified by grep (0 hits in rogue_edu/engine/*.py)</span><span>7 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 8 · FINDING + LIMIT ================= -->
+<section class="slide" id="s8">
+  <div class="kicker">The sentence you will be graded on</div>
+  <h2>One finding. One limitation. Both required.</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:26px">
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)">A finding the chart supports <span class="lab pr">evidence-backed</span></h3>
+<pre class="code" style="font-size:20px; margin-top:8px">"Item X had the highest
+&lt;measure&gt; at &lt;value&gt;,
+the next highest was &lt;value&gt;."</pre>
+      <p class="small" style="margin-top:10px">Three parts: <b>which</b> item,
+      <b>which measure</b>, <b>which numbers</b> — and the numbers must be readable off
+      both the chart and the printout.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">A limitation the chart hides</h3>
+      <ul class="ticks">
+        <li>How many records is this based on? <b>(say N)</b></li>
+        <li>What is <b>not</b> in the file — a day missing? a refunded sale?</li>
+        <li>Does the chart answer <b>why</b>? (It does not — bars never explain cause)</li>
+      </ul>
+      <p class="small" style="margin-top:10px">A finding without a limitation is a
+      claim. A limitation without a finding is an excuse. <b>The record sheet requires
+        both.</b></p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="note" style="font-size:24px"><b>Carry-over from C-9:</b> a mean with
+    no <code>n</code> is a rumor — the same law applies to a bar with no sample size.
+    And a chart of fourteen records is a chart of fourteen records: say the number.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 objective 3</b> ("describe one finding … and check if the chart represents the data correctly") · C-9 Law 6 continuity</span><span>8 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 9 · TRAPS ================= -->
+<section class="slide" id="s9">
+  <div class="kicker">How charts go wrong</div>
+  <h2>Four ways to be wrong without being false</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr 1fr; margin-top:26px">
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">Cut base</h3>
+      <p class="small">Y-axis not at zero. Bar length stops meaning value. <b>Fix:</b>
+      <code>plt.ylim(bottom=0)</code>.</p></div>
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">Wrong unit</h3>
+      <p class="small">Y label says "Sales" when the values are quantities. <b>Fix:</b>
+      label the unit, then read the label back out loud.</p></div>
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">Mixed measure</h3>
+      <p class="small">One bar is a sum, the next is an average. <b>Fix:</b> compute one
+      measure for every category, or split into two charts.</p></div>
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">Buried x-ticks</h3>
+      <p class="small">Category labels overlap into unreadable mush. <b>Fix:</b>
+      <code>plt.tight_layout()</code>, or rotate with <code>plt.xticks(rotation=60)</code>.</p></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:26px">
+    <div class="warn" style="font-size:24px"><b>None of these is a lie in the data.</b>
+    Every number in the file stays true — the <b>picture</b> is what distorts. That is
+    why "check the chart against the records" is a competency and not a courtesy: the
+    data cannot audit its own picture.</div>
+    <div class="flag" style="font-size:22px"><b>Recovery:</b> if you find one of these
+    after sharing, say so out loud and re-issue the chart. Correcting your own visual
+    is the same law as correcting your own prediction — evidence, not embarrassment.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 LR §2–§3</b> (zero-baseline, labels, suitability) · rescue cards R3–R5 of the C-11 scroll</span><span>9 / 10</span></div>
+</section>
+
+<!-- ================= SLIDE 10 · CLOSE ================= -->
+<section class="slide" id="s10">
+  <div class="kicker">Mission close</div>
+  <h2>You can now show a number honestly</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3>What you did today <span class="lab cw">SG21</span></h3>
+      <ul class="ticks">
+        <li><b>Chose</b> bars because you were comparing categories</li>
+        <li><b>Labeled</b> title, x and y — with the unit spelled out</li>
+        <li><b>Forced</b> the y-axis to zero so heights stay true</li>
+        <li><b>Checked</b> two bars back against the raw printout</li>
+        <li><b>Stated</b> one finding and one limitation, together</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">Next: SG 22 — Ethical Use of Data</h3>
+        <p class="small">You have learned to distort a chart by accident. Next unit:
+        people who distort data <b>on purpose</b> — privacy, permission, fairness, and
+        the difference between a mistake and a choice.</p>
+      </div>
+      <div class="card" style="border:3px solid var(--red)">
+        <h3 style="color:var(--red)">The claim you must not make</h3>
+        <p class="small">A chart shows <b>what is in this file, under this measure</b>.
+        It does not explain why, predict tomorrow, or stand in for the missing records
+        nobody logged.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 21 objectives 1–3</b> + Closing/Key takeaways · next-unit link: SG 22 outline</span><span>10 / 10</span></div>
+</section>
+
+</div></div>
+
+<div id="hud">
+  <button id="prev">←</button>
+  <span id="count">1 / 10</span>
+  <button id="next">→</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var scaler = document.getElementById('scaler');
+  var cur = 0;
+  function totalReveals(s){ return s ? s.querySelectorAll('.reveal').length : 0; }
+  function shownReveals(s){ return s ? s.querySelectorAll('.reveal.shown').length : 0; }
+  function fit(){
+    var sc = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    scaler.style.transform = 'scale('+sc+')';
+    scaler.style.left = ((window.innerWidth-1920*sc)/2)+'px';
+    scaler.style.top  = ((window.innerHeight-1080*sc)/2)+'px';
+  }
+  function show(k){
+    cur = Math.max(0, Math.min(slides.length-1, k));
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===cur); });
+    document.getElementById('count').textContent = (cur+1)+' / '+slides.length;
+    try{ localStorage.setItem('sg21-slide', cur); }catch(e){}
+    location.hash = 's'+(cur+1);
+  }
+  function next(){
+    var s = slides[cur];
+    if (shownReveals(s) < totalReveals(s)){
+      s.querySelectorAll('.reveal:not(.shown)')[0].classList.add('shown');
+      return;
+    }
+    show(cur+1);
+  }
+  function prev(){
+    var s = slides[cur];
+    if (shownReveals(s) > 0){
+      var rs = s.querySelectorAll('.reveal.shown');
+      rs[rs.length-1].classList.remove('shown');
+      return;
+    }
+    show(cur-1);
+  }
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.addEventListener('keydown', function(e){
+    if (e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') next();
+    else if (e.key==='ArrowLeft'||e.key==='PageUp') prev();
+    else if (e.key==='Home') show(0);
+    else if (e.key==='End') show(slides.length-1);
+  });
+  window.addEventListener('resize', fit);
+  var saved = 0;
+  try{ saved = parseInt(localStorage.getItem('sg21-slide')||'0',10)||0; }catch(e){}
+  var h = parseInt((location.hash||'').replace('#s',''),10);
+  if (!isNaN(h) && h>=1 && h<=slides.length) saved = h-1;
+  fit(); show(saved);
+})();
+</script>
+</body>
+</html>

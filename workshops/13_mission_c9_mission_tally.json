@@ -1,0 +1,18 @@
+{
+  "tally": [
+    { "mission_id": 201, "squad": "Squad Cedar", "rank": "D", "mission_type": "escort",        "ryo_reward": 300,  "minutes": 45,  "success": true },
+    { "mission_id": 202, "squad": "Squad Maple", "rank": "D", "mission_type": "patrol",        "ryo_reward": 250,  "minutes": 60,  "success": true },
+    { "mission_id": 203, "squad": "Squad Pine",  "rank": "C", "mission_type": "capture",       "ryo_reward": 800,  "minutes": 90,  "success": true },
+    { "mission_id": 204, "squad": "Squad Birch", "rank": "D", "mission_type": "delivery",      "ryo_reward": 200,  "minutes": 30,  "success": false },
+    { "mission_id": 205, "squad": "Squad Cedar", "rank": "C", "mission_type": "capture",       "ryo_reward": 1200, "minutes": 120, "success": true },
+    { "mission_id": 206, "squad": "Squad Maple", "rank": "B", "mission_type": "investigation", "ryo_reward": 2500, "minutes": 180, "success": true },
+    { "mission_id": 207, "squad": "Squad Pine",  "rank": "D", "mission_type": "patrol",        "ryo_reward": 275,  "minutes": 55,  "success": false },
+    { "mission_id": 208, "squad": "Squad Birch", "rank": "C", "mission_type": "escort",        "ryo_reward": 950,  "minutes": 100, "success": true },
+    { "mission_id": 209, "squad": "Squad Cedar", "rank": "B", "mission_type": "rescue",        "ryo_reward": 3000, "minutes": 150, "success": true },
+    { "mission_id": 210, "squad": "Squad Maple", "rank": "C", "mission_type": "delivery",      "ryo_reward": 700,  "minutes": 75,  "success": false },
+    { "mission_id": 211, "squad": "Squad Pine",  "rank": "B", "mission_type": "investigation", "ryo_reward": 2800, "minutes": 200, "success": true },
+    { "mission_id": 212, "squad": "Squad Birch", "rank": "D", "mission_type": "patrol",        "ryo_reward": 225,  "minutes": 40,  "success": true },
+    { "mission_id": 213, "squad": "Squad Cedar", "rank": "C", "mission_type": "capture",       "ryo_reward": 1100, "minutes": 110, "success": false },
+    { "mission_id": 214, "squad": "Squad Pine",  "rank": "B", "mission_type": "pursuit",       "ryo_reward": 15000, "minutes": 600, "success": true }
+  ]
+}

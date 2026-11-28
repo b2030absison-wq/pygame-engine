@@ -13,7 +13,7 @@ on:
     branches: [main]
     paths:
       - "slides/**"
-      - ".github/workflows/pages.yml"
+      - ".github/workflows/static.yml"
   workflow_dispatch: # manual re-deploy, e.g. after a Pages settings change
 
 permissions:

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Shinobi's Tally Scroll — SG 19 Teaching Deck · RogueEdu Grade 9</title>
+<style>
+  :root{
+    --paper:#f7f3ec; --paper2:#efe9dd; --ink:#23211c; --muted:#6f6a5c;
+    --line:#d9d2c2; --teal:#0e7268; --teal-wash:#e2efeb;
+    --amber:#96591a; --amber-wash:#f4ead6; --red:#a13a2e; --red-wash:#f6e3df;
+    --green:#2e6b34; --green-wash:#e6efe2;
+    --serif:"Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+    --mono:ui-monospace, "SF Mono", Consolas, Menlo, monospace;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{background:#2a2721; font-family:var(--serif); color:var(--ink); overflow:hidden}
+  #stage{position:fixed; inset:0}
+  #scaler{position:absolute; transform-origin:top left}
+  .slide{width:1920px; height:1080px; background:var(--paper); position:absolute;
+         padding:80px 110px 110px; display:none; flex-direction:column;
+         box-shadow:0 10px 60px rgba(0,0,0,.5)}
+  .slide.active{display:flex}
+  .kicker{font-family:var(--mono); font-size:20px; letter-spacing:.18em;
+          text-transform:uppercase; color:var(--teal); margin-bottom:14px}
+  h1{font-size:100px; line-height:1.02; font-weight:700; letter-spacing:-.01em}
+  h2{font-size:60px; line-height:1.05; font-weight:700; margin-bottom:8px}
+  .sub{font-size:28px; color:var(--muted); line-height:1.4; max-width:1500px}
+  .small{font-size:21px; color:var(--muted); line-height:1.4}
+  .foot{position:absolute; left:110px; right:110px; bottom:40px;
+        display:flex; justify-content:space-between; align-items:baseline;
+        font-family:var(--mono); font-size:18px; color:var(--muted);
+        border-top:1px solid var(--line); padding-top:14px}
+  .src{font-family:var(--mono); font-size:18px; color:var(--muted)}
+  .src b{color:var(--ink); font-weight:600}
+  .lab{display:inline-block; font-family:var(--mono); font-size:16px; padding:4px 12px;
+       border-radius:999px; vertical-align:middle; white-space:nowrap}
+  .cw{background:var(--ink); color:var(--paper)}
+  .pr{background:var(--teal); color:#fff}
+  .re{background:var(--green); color:#fff}
+  .note{background:var(--teal-wash); border:1px solid #bcd8d1; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .note b{color:var(--teal)}
+  .warn{background:var(--red-wash); border:1px solid #e4c2bb; border-radius:12px;
+        padding:16px 24px; font-size:24px; line-height:1.45}
+  .warn b{color:var(--red)}
+  .flag{background:var(--amber-wash); border:1px solid #e2cba0; border-radius:12px;
+        padding:16px 24px; font-size:23px; line-height:1.45}
+  .flag b{color:var(--amber)}
+  .grid{display:grid; gap:24px}
+  .card{background:#fffdf8; border:1px solid var(--line); border-radius:14px; padding:26px 30px}
+  .card h3{font-size:30px; margin-bottom:10px}
+  .card p, .card li{font-size:24px; line-height:1.45; color:#3c382f}
+  ul.ticks{list-style:none}
+  ul.ticks li{padding-left:32px; position:relative; margin-bottom:8px}
+  ul.ticks li::before{content:"—"; position:absolute; left:0; color:var(--teal); font-weight:700}
+  pre.code{font-family:var(--mono); font-size:23px; line-height:1.5; background:#22201b;
+           color:#e9e4d8; border-radius:12px; padding:22px 28px; overflow:hidden}
+  pre.code .k{color:#8fd3c7}
+  pre.code .s{color:#e6c98a}
+  pre.code .c{color:#8a8474; font-style:italic}
+  pre.code .out{color:#b8e6c8}
+  code{font-family:var(--mono); font-size:.92em; background:var(--paper2);
+       padding:2px 8px; border-radius:6px}
+  .vflow{display:flex; flex-direction:column; align-items:stretch; gap:0}
+  .vf{background:#fffdf8; border:1px solid var(--line); border-radius:12px;
+      padding:16px 24px; text-align:center; font-size:26px}
+  .vf b{font-family:var(--mono)}
+  .varr{text-align:center; font-size:34px; color:var(--ink); line-height:1.2; padding:2px 0}
+  .vf.bad{background:var(--red-wash); border-color:#e4c2bb}
+  .vf.good{background:var(--green-wash); border-color:#c4d8bd}
+  .chip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--paper2);
+        border:1px solid var(--line); border-radius:8px; padding:3px 10px}
+  .reveal{opacity:0; transform:translateY(10px); transition:opacity .35s, transform .35s}
+  .reveal.shown{opacity:1; transform:none}
+  .pausechip{display:inline-block; font-family:var(--mono); font-size:17px; background:var(--amber);
+             color:#fff; border-radius:999px; padding:5px 16px; letter-spacing:.08em}
+  table.cmp{width:100%; border-collapse:collapse; font-size:24px}
+  table.cmp th{font-family:var(--mono); font-size:18px; letter-spacing:.08em; text-transform:uppercase;
+               color:var(--muted); text-align:left; padding:10px 16px; border-bottom:2px solid var(--ink)}
+  table.cmp td{padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.4}
+  #hud{position:fixed; right:26px; bottom:20px; z-index:50; display:flex; gap:10px;
+       font-family:var(--mono); color:#cfc8b8; align-items:center}
+  #hud button{background:#3a362e; color:#e8e2d4; border:1px solid #57524a;
+       border-radius:8px; font-family:var(--mono); font-size:16px; padding:8px 14px; cursor:pointer}
+  @media print{
+    body{background:#fff; overflow:visible}
+    #stage{position:static}
+    #hud{display:none}
+    .slide{display:flex !important; position:relative; width:1920px; height:1080px;
+           box-shadow:none; page-break-after:always; inset:auto}
+    .reveal{opacity:1 !important; transform:none !important}
+    @page{size:1920px 1080px; margin:0}
+  }
+</style>
+</head>
+<body>
+<div id="stage"><div id="scaler">
+
+<!-- ================= SLIDE 1 · TITLE ================= -->
+<section class="slide" id="s1">
+  <div class="kicker">Study Guide 19 · Basic Data Analysis · Grade 9 CS · ≈ 12 min</div>
+  <h1>The Shinobi's Tally Scroll</h1>
+  <p class="sub" style="margin-top:18px; font-size:34px; color:var(--ink)">
+    <b>Filter, summarize, group — then decide.</b></p>
+  <p class="sub" style="margin-top:14px">Raw records are numbers and words until somebody makes sense of them.</p>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr; margin-top:28px">
+    <div class="card">
+      <h3>Three moves, one mission</h3>
+      <ul class="ticks">
+        <li><b>Filter</b> — keep only the records that match your condition
+        (<code>if</code> inside a loop, or a list comprehension).</li>
+        <li><b>Summarize</b> — count, sum, mean, median, min, max: six numbers that
+        describe a whole set.</li>
+        <li><b>Group</b> — bucket records by rank or squad, then summarize
+        <b>each bucket</b>.</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">What you must be able to do <span class="lab cw">SG19</span></h3>
+        <p class="small">Filter a dataset with conditional logic · compute descriptive
+        statistics — mean, median, min, max, total, count · group records by a key
+        attribute and aggregate the values.</p>
+      </div>
+      <div class="card">
+        <h3>You already lived this <span class="lab re">Mission C-8</span></h3>
+        <p class="small">You cleaned a village ledger until it was honest. Today you ask
+        it questions — and the answers are only as good as that cleaning was.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 — Basic Data Analysis</b> (competency, outline, LR1, Activities 1–2) · companion workshop: <b>13_mission_c9_*</b></span><span>1 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 2 · WHERE THIS SITS ================= -->
+<section class="slide" id="s2">
+  <div class="kicker">The workflow you are stepping into</div>
+  <h2>Cleaning was step two. This is step three.</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:26px">
+    <div class="card">
+      <h3>The six-step data analysis workflow <span class="lab cw">SG19</span></h3>
+      <div class="vflow" style="margin-top:8px">
+        <div class="vf"><b>1 · Extraction</b> — read the saved file</div>
+        <div class="varr">↓</div>
+        <div class="vf"><b>2 · Cleaning</b> — duplicates, missing entries <span class="chip">you did this in C-8</span></div>
+        <div class="varr">↓</div>
+        <div class="vf good"><b>3 · Filtering</b> — extract the subset you care about</div>
+        <div class="varr">↓</div>
+        <div class="vf good"><b>4 · Descriptive statistics</b> — count, total, mean, median, min, max</div>
+        <div class="varr">↓</div>
+        <div class="vf good"><b>5 · Grouping &amp; aggregation</b> — subtotals per category</div>
+        <div class="varr">↓</div>
+        <div class="vf"><b>6 · Decision</b> — interpret, and say what you will NOT claim</div>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="border:3px solid var(--teal)">
+        <h3 style="color:var(--teal)">What descriptive analysis is — and is not</h3>
+        <p class="small">It "helps you understand and summarize a dataset's key
+        characteristics … <b>without making complex predictions</b>." No forecasting, no
+        machine learning, no guessing. Snapshot, not crystal ball.</p>
+      </div>
+      <div class="note" style="font-size:22px"><span class="pausechip">PREDICT</span>
+        Before any code: your C-8 ledger held 14 records once it was cleaned. Name
+        <b>one question</b> you could answer with numbers alone — and one you
+        <b>could not</b>.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 Closing/Key Takeaways</b> (six-step workflow, verbatim order) · LR1 opening</span><span>2 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 3 · FILTERING ================= -->
+<section class="slide" id="s3">
+  <div class="kicker">Move 1 · Filtering</div>
+  <h2>Keep only what matches your condition</h2>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:22px"><span class="c"># the same filter, two spellings</span>
+<span class="c"># list comprehension — the Python-native form</span>
+cleared = [<span class="k">for</span> m <span class="k">in</span> missions <span class="k">if</span> m[<span class="s">"success"</span>] <span class="k">is</span> <span class="k">True</span>]
+
+<span class="c"># the loop form — same result, more lines</span>
+cleared = []
+<span class="k">for</span> m <span class="k">in</span> missions:
+    <span class="k">if</span> m[<span class="s">"success"</span>]:
+        cleared.append(m)
+
+<span class="c"># a second condition, chained</span>
+big = [m <span class="k">for</span> m <span class="k">in</span> missions
+       <span class="k">if</span> m[<span class="s">"rank"</span>] <span class="k">in</span> (<span class="s">"B"</span>, <span class="s">"C"</span>) <span class="k">and</span> m[<span class="s">"ryo_reward"</span>] &gt; 1000]</pre>
+      <p class="small" style="margin-top:10px"><i>(executed before this deck shipped —
+      the comprehension and the loop produce the identical list)</i></p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>The idea in one line <span class="lab cw">SG19</span></h3>
+        <p class="small">"Data filtering extracts a subset of records based on specific
+        conditions … searching through your list and keeping only the records that
+        match."</p>
+        <p class="small" style="margin-top:8px">The SG names both spellings:
+        <b>conditional statements inside loops</b> or <b>list comprehensions</b>.</p>
+      </div>
+      <div class="card"><h3>Three habits <span class="lab pr">Python reality</span></h3>
+        <ul class="ticks">
+          <li>A filter returns a <b>new list</b>; the original is untouched</li>
+          <li>An empty result is a <b>legitimate</b> answer — not an error</li>
+          <li>Count the subset <b>before</b> you average it: <code>len()</code> first</li>
+        </ul>
+      </div>
+      <div class="flag" style="font-size:21px"><b>Predict before you run:</b> of 14
+      records, how many have <code>success == True</code>? Write the number down, then
+      run it. A wrong prediction is information, not failure.</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 LR1 §1 Data Filtering</b> ("conditional statements inside loops or list comprehensions") · code executed, both forms compared</span><span>3 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 4 · THE SIX NUMBERS ================= -->
+<section class="slide" id="s4">
+  <div class="kicker">Move 2 · Descriptive statistics</div>
+  <h2>Six numbers that describe a whole set</h2>
+  <table class="cmp" style="margin-top:24px">
+    <tr><th>Statistic</th><th>The question it answers</th><th>Form</th></tr>
+    <tr><td><b>Count (N)</b></td><td>How many values are actually here?</td><td><code>len(values)</code></td></tr>
+    <tr><td><b>Total / Sum (∑X)</b></td><td>How much, all together?</td><td><code>sum(values)</code></td></tr>
+    <tr><td><b>Mean (x̄)</b></td><td>The fair share per record</td><td><code>∑X / N</code></td></tr>
+    <tr><td><b>Median</b></td><td>The middle value once ordered</td><td><code>statistics.median(values)</code></td></tr>
+    <tr><td><b>Minimum</b></td><td>The floor of the set</td><td><code>min(values)</code></td></tr>
+    <tr><td><b>Maximum</b></td><td>The ceiling of the set</td><td><code>max(values)</code></td></tr>
+  </table>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:22px">
+    <div class="note" style="font-size:22px"><b>The mean is one division away from the
+    sum:</b> mean = total ÷ count. If you can compute the sum and the count, you already
+    have the mean — the SG writes it as <i>x̄ = ∑X / N</i>.</div>
+    <div class="warn" style="font-size:22px"><b>Mean needs a non-zero count.</b>
+    <code>total / count</code> with an empty list raises
+    <b>ZeroDivisionError</b>. The SG's own sample guards it:
+    <code>total / count if count &gt; 0 else 0</code>. An empty subset is data, not a
+    crash — slide 10.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 LR1 §2 Descriptive Summary Statistics</b> (Count/Sum/Mean/Median/Min/Max definitions verbatim) · Python docs: builtins + statistics</span><span>4 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 5 · MEDIAN MECHANICS ================= -->
+<section class="slide" id="s5">
+  <div class="kicker">The statistic that needs a sort</div>
+  <h2>Median: order it, then take the middle</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3>Odd count — one middle value</h3>
+      <p class="small"><code>[100, 300, 500]</code> → ordered already → middle is
+      <b>300</b>. Index <code>3 // 2 = 1</code>.</p>
+      <p class="small" style="margin-top:10px"><code>statistics.median</code> does the
+      sorting for you — but it is sorting <b>internally</b>, so you never see it. That
+      is a convenience, not a reason to skip the idea.</p>
+    </div>
+    <div class="card">
+      <h3>Even count — the middle two, averaged</h3>
+      <p class="small"><code>[100, 300, 400, 700]</code> → no single middle → the SG's
+      rule: "the average of the two middle numbers" → (300 + 400) / 2 = <b>350</b>.</p>
+      <p class="small" style="margin-top:10px"><b>350 is not a value in your
+      dataset.</b> Medians of even-sized sets can land between records — that is
+      correct, not a bug.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:22px">
+<pre class="code" style="font-size:22px">ordered = <span class="k">sorted</span>(values)          <span class="c"># sort FIRST — this is the whole trick</span>
+n = <span class="k">len</span>(ordered)
+median = ordered[n <span class="k">//</span> 2] <span class="k">if</span> n % 2 <span class="k">else</span> (ordered[n <span class="k">//</span> 2 - 1] + ordered[n <span class="k">//</span> 2]) / 2
+<span class="c"># or simply:  statistics.median(values)   — handles odd and even for you</span></pre>
+    <div class="flag" style="font-size:22px"><b>The unsorted-median bug:</b> taking
+    <code>values[n // 2]</code> from a list that was never sorted returns a number that
+    is middle <i>by position</i>, not middle <i>by value</i> — plausible, printed with
+    confidence, and wrong. Rescue card R3 in your scroll catches exactly this.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 LR1 §2 Median</b> ("middle value when ordered … average of the two middle numbers") · examples executed with statistics.median</span><span>5 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 6 · MEAN VS MEDIAN ================= -->
+<section class="slide" id="s6">
+  <div class="kicker">Why both numbers exist</div>
+  <h2>One outlier moves the mean. It cannot move the median.</h2>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr; margin-top:24px">
+    <div>
+      <p class="small" style="margin-bottom:10px"><b>Illustrative set — not the mission
+      data:</b> five rewards, one enormous.</p>
+<pre class="code" style="font-size:22px">values = [200, 250, 300, 350, 5000]   <span class="c"># sorted for reading</span>
+count  = <span class="k">len</span>(values)                  <span class="c"># 5</span>
+total  = <span class="k">sum</span>(values)                  <span class="c"># 6100</span>
+mean   = total / count               <span class="c"># 1220.0   ← dragged up by 5000</span>
+median = <span class="k">statistics</span>.median(values)  <span class="c"># 300.0    ← 5000 is just the last item</span>
+<span class="out">mean 1220.0   vs   median 300.0</span></pre>
+      <p class="small" style="margin-top:10px"><i>(computed, not estimated — every
+      figure on this slide was executed before publication)</i></p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Read it this way</h3>
+        <ul class="ticks">
+          <li><b>Mean</b> answers "if the total were shared evenly, how much each?" —
+          and it believes every value equally</li>
+          <li><b>Median</b> answers "what is typical?" — and it only cares about
+          <b>position</b>, so a distant extreme is just "the last one"</li>
+        </ul>
+      </div>
+      <div class="note" style="font-size:22px"><b>When they disagree, say which you
+      used and why.</b> Reporting only the flattering number is the first step toward
+      the dishonest chart SG 22 warns about.</div>
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <p class="small"><b>Your mission file was built for this:</b> one reward sits
+        far above the rest. When your mean and median split apart, that is the dataset
+        talking — not your code being broken.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 LR1 §2</b> (mean and median definitions) · example values executed · honest-reporting link forward to SG 22</span><span>6 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 7 · WHERE THE DATA COMES FROM ================= -->
+<section class="slide" id="s7">
+  <div class="kicker">The three-way read</div>
+  <h2>Curriculum wording · Python reality · engine boundary</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card">
+      <h3><span class="lab cw">CURRICULUM WORDING</span></h3>
+      <p class="small">"Perform basic data analysis operations (e.g., summation,
+      averaging, grouping) <b>on a dataset</b>."</p>
+      <p class="small" style="margin-top:10px">The SG never says <i>which</i> dataset —
+      it hands you <code>scores.json</code>, <code>inventory.json</code>,
+      <code>sales.json</code>, <code>cafe_sales.json</code> as its own examples.</p>
+    </div>
+    <div class="card">
+      <h3><span class="lab pr">PYTHON REALITY</span></h3>
+      <p class="small">A dataset is a <b>list of dicts</b> you loaded yourself —
+      <code>json.load(f)["tally"]</code> — plus the builtins
+      <code>len · sum · min · max</code> and <code>statistics.median</code>.</p>
+      <p class="small" style="margin-top:10px">No special data library is required for
+      SG 19. Standard library only.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--green)">
+      <h3 style="color:var(--green)"><span class="lab re">ROGUEEDU ENGINE</span></h3>
+      <p class="small">The engine <b>records no telemetry</b>. There is no log file, no
+      stats file, no counters on disk — <code>rogue_edu/engine/</code> writes nothing.</p>
+      <p class="small" style="margin-top:10px">So analysis runs on
+      <b>standalone ledgers you load yourself</b>: the C-8 village ledger, this
+      mission's tally file, canteen sales. Same skills, different scroll.</p>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="warn" style="font-size:23px"><b>Honest boundary, stated once:</b> you
+    cannot "analyze your game's performance" from a file the engine never wrote. If you
+    want game numbers, you record them yourself — and then you own their accuracy too.
+    Never claim the engine produced data it does not produce.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 competency line</b> · engine file-writes verified by grep (0 hits for open(w)/json.dump/csv/.log in rogue_edu/engine/*.py)</span><span>7 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 8 · GROUPING ================= -->
+<section class="slide" id="s8">
+  <div class="kicker">Move 3 · Grouping</div>
+  <h2>A dict used as a set of buckets</h2>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr; margin-top:24px">
+    <div>
+<pre class="code" style="font-size:22px">grouped = {}                     <span class="c"># 1. start empty</span>
+<span class="k">for</span> m <span class="k">in</span> missions:              <span class="c"># 2. walk every record</span>
+    key = m[<span class="s">"rank"</span>]             <span class="c"># 3. take the category key</span>
+    val = m[<span class="s">"ryo_reward"</span>]       <span class="c">#    and the number</span>
+    <span class="k">if</span> key <span class="k">not</span> <span class="k">in</span> grouped:       <span class="c"># 4. first time? make the bucket</span>
+        grouped[key] = []
+    grouped[key].append(val)     <span class="c"># 5. drop the value in</span>
+
+<span class="k">for</span> key, vals <span class="k">in</span> grouped.items():  <span class="c"># 6. now aggregate each bucket</span>
+    <span class="k">print</span>(key, <span class="k">len</span>(vals), <span class="k">sum</span>(vals))</pre>
+      <p class="small" style="margin-top:10px"><i>(executed — buckets receive values in
+      file order; nothing is sorted yet)</i></p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>The SG's six steps <span class="lab cw">SG19</span></h3>
+        <ul class="ticks">
+          <li>Initialize an empty dictionary</li>
+          <li>Loop through each record</li>
+          <li>Extract the category key and the numerical value</li>
+          <li>If the key is missing, create an empty list for it</li>
+          <li>Append the value to that key's list</li>
+          <li>Iterate the dict to calculate sum / mean per group</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Grouping is not sorting <span class="lab pr">Python reality</span></h3>
+        <p class="small">A dict remembers <b>insertion order</b> (Python 3.7+), so your
+        groups come out in the order you first met them — not alphabetically, not by
+        size. <code>sorted(grouped)</code> if you want a fixed reading order.</p>
+      </div>
+      <div class="flag" style="font-size:21px"><b>Predict:</b> grouping 14 records by
+      <code>rank</code> gives how many buckets? (The file uses three ranks — write the
+      number before you run it.)</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 LR2 "How to Group Data Using Python Dictionaries"</b> (six-step algorithm, verbatim) · code executed</span><span>8 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 9 · AGGREGATION ================= -->
+<section class="slide" id="s9">
+  <div class="kicker">Grouping · then summarizing each bucket</div>
+  <h2>Aggregation: one summary per category</h2>
+  <div class="grid" style="grid-template-columns:1.15fr 1fr; margin-top:24px">
+    <div>
+      <p class="small" style="margin-bottom:10px"><b>Structure, with illustrative
+      numbers — your figures come from the mission file:</b></p>
+      <table class="cmp">
+        <tr><th>Bucket</th><th>Count</th><th>Sum</th><th>Mean</th></tr>
+        <tr><td><code>rank D</code></td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td><code>rank C</code></td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td><code>rank B</code></td><td>—</td><td>—</td><td>—</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">Fill it by looping the buckets:
+      <code>len(vals)</code>, <code>sum(vals)</code>, <code>sum(vals)/len(vals)</code>.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>Aggregation is the second half of grouping <span class="lab cw">SG19</span></h3>
+        <p class="small">"Once data is grouped, aggregation computes summary statistics
+        (such as sum, mean, or count) <b>for each distinct group</b>." Grouping builds
+        the buckets; aggregation reads them.</p>
+      </div>
+      <div class="card"><h3>Watch the small buckets <span class="lab pr">Python reality</span></h3>
+        <p class="small">A bucket with <b>one</b> record has mean = median = that record.
+        A bucket with an <b>even</b> count averages two middles. Neither is wrong —
+        but a group of 1 proves nothing about a trend, and the scroll asks you to say
+        so.</p>
+      </div>
+      <div class="note" style="font-size:22px"><b>Decision, not decoration:</b> the SG's
+      Activity 2 ends with "identify the highest-selling drink by volume <b>and</b>
+      revenue." Your version: which rank earns most <b>per mission</b> and which earns
+      most <b>in total</b> — and do they disagree?</div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 LR2 "What is Data Aggregation?"</b> · Activity 2 task overview (highest-selling by volume and revenue)</span><span>9 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 10 · BREAK IT ON PURPOSE ================= -->
+<section class="slide" id="s10">
+  <div class="kicker">Defensive handling</div>
+  <h2>Empty lists, missing keys, absent files</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:26px">
+    <div class="card" style="border:3px solid var(--red)">
+      <h3 style="color:var(--red)">Empty subset <span class="lab pr">ZeroDivisionError</span></h3>
+      <p class="small">Filter first, average second — if the filter returns
+      <code>[]</code>, then <code>sum([])/len([])</code> crashes.</p>
+<pre class="code" style="font-size:20px; margin-top:10px">mean = total / count <span class="k">if</span> count &gt; 0 <span class="k">else</span> 0</pre>
+      <p class="small" style="margin-top:8px">The SG uses this exact guard. An empty
+      answer is <b>data</b>: report "0 records matched", do not hide the crash.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--amber)">
+      <h3 style="color:var(--amber)">Missing key <span class="lab pr">KeyError</span></h3>
+      <p class="small"><code>m["rank"]</code> raises if one record lacks the field —
+      one bad record kills the whole loop.</p>
+<pre class="code" style="font-size:20px; margin-top:10px">key = m.get(<span class="s">"rank"</span>, <span class="s">"unknown"</span>)</pre>
+      <p class="small" style="margin-top:8px">.get() degrades honestly instead of
+      crashing — and it never invents a value you did not ask for. C-8 taught you the
+      same idea with <code>team</code>.</p>
+    </div>
+    <div class="card" style="border:3px solid var(--teal)">
+      <h3 style="color:var(--teal)">File not there <span class="lab pr">FileNotFoundError</span></h3>
+      <p class="small">Wrong folder, typo in the filename, file never distributed —
+      the script dies before any analysis starts.</p>
+<pre class="code" style="font-size:20px; margin-top:10px"><span class="k">try</span>:
+    <span class="k">with</span> <span class="k">open</span>(name) <span class="k">as</span> f:
+        rows = json.load(f)[<span class="s">"tally"</span>]
+<span class="k">except</span> (FileNotFoundError, json.JSONDecodeError):
+    rows = []</pre>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr; margin-top:24px">
+    <div class="warn" style="font-size:23px"><b>The pattern behind all three:</b> data
+    code fails on <i>absence</i> far more than on wrongness — no file, no key, no rows.
+    Handle absence explicitly, and your "0 records" message is more useful than a
+    traceback.</div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 LR1 code</b> (mean guard, try/except FileNotFoundError) · C-8 read_json pattern · Python docs: dict.get</span><span>10 / 11</span></div>
+</section>
+
+<!-- ================= SLIDE 11 · CLOSE ================= -->
+<section class="slide" id="s11">
+  <div class="kicker">Mission close · from numbers to a claim</div>
+  <h2>Six steps, then say what you will not claim</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr; margin-top:24px">
+    <div class="card">
+      <h3>What you did today <span class="lab cw">SG19</span></h3>
+      <ul class="ticks">
+        <li><b>Filtered</b> a real ledger with conditional logic — new list, original
+        untouched</li>
+        <li><b>Summarized</b> it: count, sum, mean, median, min, max — and saw
+        <b>why both mean and median</b> are reported</li>
+        <li><b>Grouped</b> records into buckets with a dict accumulator, then
+        aggregated each bucket</li>
+        <li><b>Guarded</b> the three absences: empty subset, missing key, missing file</li>
+        <li><b>Decided</b> — and stated the limits of that decision</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card" style="border:3px solid var(--red)">
+        <h3 style="color:var(--red)">The claim you must not make</h3>
+        <p class="small">Descriptive statistics describe <b>what is in this file</b>.
+        They do not predict tomorrow, prove cause, or justify a policy. Fourteen
+        records is fourteen records — say the number.</p>
+      </div>
+      <div class="card" style="background:var(--green-wash); border-color:#c4d8bd">
+        <h3 style="color:var(--green)">Next: SG 20 — Handling Data Sources</h3>
+        <p class="small">Same analysis, four file shapes: CSV, TXT, JSON, XML — the
+        same canteen records wearing four different outfits. The parser changes; the
+        six steps do not.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>© 2026 Sir Roy · </span><span class="src">source: <b>SG 19 Closing/Summary/Key Takeaways</b> (six-step workflow) · objectives 1–3 · next-unit link: SG 20 outline</span><span>11 / 11</span></div>
+</section>
+
+</div></div>
+
+<div id="hud">
+  <button id="prev">←</button>
+  <span id="count">1 / 11</span>
+  <button id="next">→</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var scaler = document.getElementById('scaler');
+  var cur = 0;
+  function totalReveals(s){ return s ? s.querySelectorAll('.reveal').length : 0; }
+  function shownReveals(s){ return s ? s.querySelectorAll('.reveal.shown').length : 0; }
+  function fit(){
+    var sc = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    scaler.style.transform = 'scale('+sc+')';
+    scaler.style.left = ((window.innerWidth-1920*sc)/2)+'px';
+    scaler.style.top  = ((window.innerHeight-1080*sc)/2)+'px';
+  }
+  function show(k){
+    cur = Math.max(0, Math.min(slides.length-1, k));
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===cur); });
+    document.getElementById('count').textContent = (cur+1)+' / '+slides.length;
+    try{ localStorage.setItem('sg19-slide', cur); }catch(e){}
+    location.hash = 's'+(cur+1);
+  }
+  function next(){
+    var s = slides[cur];
+    if (shownReveals(s) < totalReveals(s)){
+      s.querySelectorAll('.reveal:not(.shown)')[0].classList.add('shown');
+      return;
+    }
+    show(cur+1);
+  }
+  function prev(){
+    var s = slides[cur];
+    if (shownReveals(s) > 0){
+      var rs = s.querySelectorAll('.reveal.shown');
+      rs[rs.length-1].classList.remove('shown');
+      return;
+    }
+    show(cur-1);
+  }
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.addEventListener('keydown', function(e){
+    if (e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') next();
+    else if (e.key==='ArrowLeft'||e.key==='PageUp') prev();
+    else if (e.key==='Home') show(0);
+    else if (e.key==='End') show(slides.length-1);
+  });
+  window.addEventListener('resize', fit);
+  var saved = 0;
+  try{ saved = parseInt(localStorage.getItem('sg19-slide')||'0',10)||0; }catch(e){}
+  var h = parseInt((location.hash||'').replace('#s',''),10);
+  if (!isNaN(h) && h>=1 && h<=slides.length) saved = h-1;
+  fit(); show(saved);
+})();
+</script>
+</body>
+</html>

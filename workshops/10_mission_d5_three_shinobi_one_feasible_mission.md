@@ -63,7 +63,7 @@ department supplies the *rules of the living world* your simulation must respect
 
 ## 🥷 PHASE 1 — The MoSCoW Strike (5 min — Scope Master leads, all decide)
 
-1. Open the **feature menu** (`mission_d5_feature_menu.md`). Each feature is
+1. Open the **feature menu** (`10_mission_d5_feature_menu.md`). Each feature is
    pre-priced in **effort tokens** — relative work estimates, not hours.
 2. Mark every feature **M / S / C / W**. Start from the value center: feature 1
    (chase rules, 2 tokens) is **Must** — without it there is no predator–prey dynamic.
@@ -184,6 +184,6 @@ first — it is the strongest 3 minutes in the deck of this mission.**
 ---
 
 **Sensei prep (client script, verified arithmetic, rescue):**
-`teacher/mission_d5_teacher_prep.md` · **Feature menu:** `mission_d5_feature_menu.md` ·
-**Card:** `mission_d5_squad_mission_management_card.md` ·
+`teacher/mission_d5_teacher_prep.md` · **Feature menu:** `10_mission_d5_feature_menu.md` ·
+**Card:** `10_mission_d5_squad_mission_management_card.md` ·
 **SG 16 connections:** `teacher/mission_d5_sg16_alignment.md`
